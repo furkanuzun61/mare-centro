@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="data:,">
 <title>Caria Projeler · Kuzey Kıbrıs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -84,14 +85,14 @@ el('path', { d: PATHS['Cyprus'], class: 'south' }); el('path', { d: PATHS['Cypru
 const ap = el('g', { class: 'city' }); el('path', { d: `M${X(33.4961) - 9} ${Y(35.1547)}h18M${X(33.4961)} ${Y(35.1547) - 9}v18`, stroke: '#1C93A2', 'stroke-width': 4, 'stroke-linecap': 'round' }, ap);
 el('text', { x: X(33.4961), y: Y(35.1547), dx: '0.8em', dy: '1.3em' }, ap).textContent = 'Ercan Havalimanı';
 CITIES.forEach(([n, la, lo, big]) => { const g = el('g', { class: 'city' + (big ? ' big' : '') }); el('circle', { cx: X(lo), cy: Y(la), r: big ? 5 : 3.5, 'data-r': big ? 5 : 3.5, fill: '#00303C' }, g);
-  el('text', { x: X(lo), y: Y(la), dx: '0.6em', dy: (n === 'Girne' || n === 'Lapta' || n === 'Tatlısu') ? '1.3em' : '-0.5em' }, g).textContent = n; });
+  el('text', n === 'Girne' ? { x: X(lo), y: Y(la), dx: '-0.6em', dy: '1.3em', 'text-anchor': 'end' } : { x: X(lo), y: Y(la), dx: '0.6em', dy: (n === 'Lapta' || n === 'Tatlısu') ? '1.3em' : '-0.5em' }, g).textContent = n; });
 const pins = {};
 PROJ.forEach(p => {
   const g = el('g', { class: 'pin', tabindex: 0, role: 'button', 'aria-label': p.name }); g.dataset.x = X(p.lng); g.dataset.y = Y(p.lat);
   el('circle', { r: 20, class: 'halo' }, g);
   el('path', { d: 'M0 0C-10-14-14-20-14-27a14 14 0 1 1 28 0c0 7-4 13-14 27z', fill: '#00303C', stroke: '#fff', 'stroke-width': 2.5 }, g);
   el('circle', { cy: -27, r: 5.5, fill: '#3CB8C6' }, g);
-  el('text', { x: 18, y: -24 }, g).textContent = p.name;
+  el('text', p.id === 'mc' ? { x: -18, y: -24, 'text-anchor': 'end' } : { x: 18, y: -24 }, g).textContent = p.name;
   g.addEventListener('click', e => { e.stopPropagation(); select(p.id, true); });
   g.addEventListener('keydown', e => { if (e.key === 'Enter') select(p.id, true); });
   pins[p.id] = g;

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="data:,">
 <title>Verde Mare · 3D Satış Planı</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -27,7 +28,7 @@ button{font:inherit;cursor:pointer;border:0}
 .rail{position:fixed;left:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 24px);pointer-events:none}
 .row{pointer-events:auto;display:flex;gap:6px;overflow-x:auto;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-radius:14px;padding:6px;box-shadow:0 6px 18px rgba(0,40,50,.14);scrollbar-width:none;width:max-content;max-width:100%}
 .row::-webkit-scrollbar{display:none}
-.row .lb{align-self:center;font-size:12px;font-weight:700;color:var(--mute);padding:0 6px 0 8px;white-space:nowrap}
+.row .lb{flex:none;align-self:center;font-size:12px;font-weight:700;color:var(--mute);padding:0 6px 0 8px;white-space:nowrap}
 .chip{flex:none;min-height:38px;min-width:42px;padding:0 13px;border-radius:10px;background:transparent;color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap}
 .chip:hover{background:#e6f1f2}.chip[aria-pressed=true]{background:var(--deep);color:#fff}
 .chip:focus-visible,.btn:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
@@ -276,7 +277,7 @@ function apply() {
   });
   uChips.forEach(c => { c.on = match(c.u); c.el.classList.toggle('sel', c.u.no === selNo); });
   bChips.forEach(c => { const m = c.us.filter(match); c.on = m.length > 0; const av = m.filter(u => u.st === 'av').length;
-    c.el.innerHTML = `<b>${esc(c.b.k)}</b><span>${av}/${c.us.length} müsait</span>`; });
+    c.el.innerHTML = `<b>${esc(c.b.k)}</b><span>${av}/${c.us.length} müsait</span>`; c.bw = 0; });
   dirty = true;
 }
 
@@ -360,12 +361,21 @@ canvas.addEventListener('pointerup', e => {
 });
 
 const needle = document.getElementById('needle'), tmp = new THREE.Vector3();
-function place(list, show) {
+// screen-space boxes of labels placed this frame (hide overlapping ones)
+let boxes = [];
+function place(list, show, declutter) {
   const w = innerWidth, h = innerHeight;
   list.forEach(c => { if (!show || !c.on) { c.el.style.display = 'none'; return; }
-    tmp.copy(c.v).project(camera); const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
+    tmp.copy(c.v).project(camera); let vis = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
+    const x = (tmp.x * .5 + .5) * w, y = (-tmp.y * .5 + .5) * h;
+    if (vis && declutter) {
+      if (c.el.style.display === 'none') { c.el.style.display = ''; }
+      c.bw ||= c.el.offsetWidth; c.bh ||= c.el.offsetHeight;
+      const bx = [x - c.bw / 2 - 2, y - c.bh / 2 - 2, x + c.bw / 2 + 2, y + c.bh / 2 + 2];
+      if (boxes.some(o => bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1])) vis = false; else boxes.push(bx);
+    }
     c.el.style.display = vis ? '' : 'none';
-    if (vis) c.el.style.transform = `translate(${((tmp.x * .5 + .5) * w).toFixed(1)}px,${((-tmp.y * .5 + .5) * h).toFixed(1)}px) translate(-50%,-50%)`; });
+    if (vis) c.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; });
 }
 function frame(t) {
   if (tw) { tw(t); dirty = true; }
@@ -374,9 +384,11 @@ function frame(t) {
   renderer.render(scene, camera);
   if (dirty || controls.autoRotate) {
     const dist = camera.position.distanceTo(controls.target), close = dist < 170;
-    place(uChips.map(c => (c.u.kind === 'Villa' ? Object.assign(c, { on: c.on }) : c)).filter(c => close || c.u.kind === 'Villa'), true);
+    boxes = [];
+    place([meL], envOn && dist > 2500, true); place(poiL, envOn && dist > 2500, true);
+    place(uChips.filter(c => close || c.u.kind === 'Villa'), dist < 3000, true);
     uChips.forEach(c => { if (!close && c.u.kind !== 'Villa') c.el.style.display = 'none'; });
-    place(bChips, !close && dist < 3000); place(poiL, envOn && dist > 2500); place([meL], envOn && dist > 2500);
+    place(bChips, !close && dist < 3000, true);
     if (dist > 3000) uChips.forEach(c => c.el.style.display = 'none');
     camera.getWorldDirection(tmp); needle.setAttribute('transform', `rotate(${(-Math.atan2(tmp.x, -tmp.z) * 180 / Math.PI).toFixed(1)} 24 24)`);
     dirty = false;
