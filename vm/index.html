@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Verde Mare · 3D Satış Planı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm sales-office tool, Caria brand
+   IDEA: the physical sales-office maquette you walk around and tap
+   PICTURE: the building itself, full screen, colour-coded by availability
+   COLOUR and TYPE: Caria deep teal #00303C + turquoise #3CB8C6, cream facade; Manrope
+   LAYOUT: model fills screen; top bar, filter rail, unit card (side on desktop, sheet on phone) */
+:root{--deep:#00303C;--deep2:#0a3f4c;--tq:#3CB8C6;--tq2:#1C93A2;--ice:#F2F7F7;--ink:#0D2128;--mute:#5A7279;
+--av:#3FBF7F;--sold:#9AA3A6;--res:#E8A33D;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe9ea;font:15px/1.45 Manrope,system-ui,sans-serif;color:var(--ink)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;cursor:pointer;border:0}
+.top{position:fixed;left:12px;right:12px;top:12px;display:flex;align-items:center;gap:12px;pointer-events:none}
+.brand{pointer-events:auto;display:flex;align-items:center;gap:12px;background:var(--deep);color:#fff;border-radius:14px;padding:8px 14px 8px 8px;box-shadow:0 8px 24px rgba(0,40,50,.25)}
+.brand img{height:34px;display:block}
+.brand b{display:block;font-size:16px;letter-spacing:.2px}.brand small{color:#9fd6dd;font-size:12.5px;font-weight:600}
+.stat{pointer-events:auto;margin-left:auto;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:14px;padding:8px 14px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 18px rgba(0,40,50,.12);font-size:13px;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.rail{position:fixed;left:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 24px);pointer-events:none}
+.row{pointer-events:auto;display:flex;gap:6px;overflow-x:auto;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-radius:14px;padding:6px;box-shadow:0 6px 18px rgba(0,40,50,.14);scrollbar-width:none;width:max-content;max-width:100%}
+.row::-webkit-scrollbar{display:none}
+.row .lb{align-self:center;font-size:12px;font-weight:700;color:var(--mute);padding:0 6px 0 8px;white-space:nowrap}
+.chip{flex:none;min-height:38px;min-width:42px;padding:0 13px;border-radius:10px;background:transparent;color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap}
+.chip:hover{background:#e6f1f2}.chip[aria-pressed=true]{background:var(--deep);color:#fff}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+.comp{position:fixed;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 6px 18px rgba(0,40,50,.14);display:grid;place-items:center;pointer-events:none}
+.comp svg{width:46px;height:46px;transition:transform .05s linear}
+.card{position:fixed;right:16px;top:76px;width:340px;max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(0,40,50,.28);transform:translateX(120%);transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:5}
+.card.on{transform:none}
+.ch{background:var(--deep);color:#fff;padding:18px 20px 16px;position:relative}
+.ch small{color:#9fd6dd;font-weight:700;font-size:12px;letter-spacing:.4px}
+.ch h2{margin:2px 0 0;font-size:28px;line-height:1.1}
+.x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:22px;line-height:40px}
+.pill{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:800}
+.price{padding:16px 20px 4px}.price small{color:var(--mute);font-weight:700;font-size:12.5px}
+.price b{display:block;font-size:34px;line-height:1.1;color:var(--deep);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:6px 20px 8px}
+.grid div{padding:10px 0;border-bottom:1px solid #e3eeef}
+.grid small{display:block;color:var(--mute);font-weight:700;font-size:12px}.grid b{font-size:17px;white-space:nowrap}
+.sea{margin:6px 20px 0;padding:10px 12px;border-radius:12px;background:#e3f5f7;color:#0b5f6b;font-weight:700;font-size:14px}
+.acts{display:flex;flex-direction:column;gap:10px;padding:16px 20px 20px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:12px;font-weight:800;font-size:15.5px;text-decoration:none}
+.btn.p{background:var(--tq);color:var(--deep)}.btn.wa{background:#1FAF5A;color:#fff}.btn svg{width:22px;height:22px}
+.note{font-size:12px;color:var(--mute);padding:0 20px 16px}
+.help{position:fixed;inset:0;background:rgba(0,30,38,.72);display:grid;place-items:center;z-index:9;padding:20px}
+.hbox{background:var(--deep);color:#fff;border-radius:20px;padding:26px 24px 22px;max-width:560px;width:100%;text-align:center}
+.hbox h3{margin:0 0 4px;font-size:22px}.hbox p{margin:0 0 18px;color:#a9d9df}
+.hg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.hg div{background:rgba(255,255,255,.06);border:1px solid rgba(60,184,198,.3);border-radius:14px;padding:14px 8px}
+.hg svg{width:44px;height:44px;margin-bottom:6px}.hg b{display:block;font-size:15px}.hg span{font-size:12.5px;color:#a9d9df}
+.hbox .btn{width:100%;background:var(--tq);color:var(--deep)}
+.load{position:fixed;inset:0;display:grid;place-items:center;background:#dfe9ea;z-index:10;font-weight:700;color:var(--deep);transition:opacity .4s}
+.lm{position:fixed;left:0;top:0;pointer-events:none;background:#fff;color:var(--ink);border-radius:10px;padding:4px 9px 4px 7px;font-size:12.5px;font-weight:700;box-shadow:0 4px 14px rgba(0,40,50,.22);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.lm i{width:10px;height:10px;border-radius:50%;flex:none}.lm em{font-style:normal;color:var(--tq2);font-weight:800}
+.lm.big{background:var(--deep);color:#fff;font-size:14px;padding:6px 12px}.lm.big em{color:var(--tq)}
+.lm.seaL{background:#1C93A2;color:#fff;font-size:14px;padding:6px 12px}.lm.seaL em{color:#fff}
+.lbl{position:fixed;left:0;top:0;pointer-events:none;background:rgba(0,48,60,.88);color:#fff;font-weight:800;font-size:12px;padding:2px 7px;border-radius:7px;transform:translate(-50%,-50%);white-space:nowrap}
+.modal{position:fixed;inset:0;background:rgba(0,30,38,.85);z-index:8;display:none;flex-direction:column}
+.modal.on{display:flex}
+.mh{display:flex;align-items:center;gap:12px;color:#fff;padding:12px 16px}.mh b{font-size:17px}.mh .x{position:static;margin-left:auto}
+.mb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 12px 12px}
+.pw{position:relative;width:max(100%,1100px);background:#fff;border-radius:10px;overflow:hidden}
+.pw img{display:block;width:100%}
+.mk{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:4px solid var(--tq);box-shadow:0 0 0 6px rgba(60,184,198,.35);animation:pu 1.4s infinite}
+@keyframes pu{50%{box-shadow:0 0 0 14px rgba(60,184,198,.12)}}
+.sunp{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-radius:16px;box-shadow:0 10px 30px rgba(0,40,50,.2);padding:10px 14px 12px;z-index:4;display:none}
+.sunp.on{display:block}
+.sunp .r1{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sunp .r1 .chip{min-height:34px;font-size:13px;padding:0 10px}
+.sunp input[type=date]{font:inherit;font-size:14px;font-weight:700;border:1px solid #cfe0e2;border-radius:10px;padding:5px 8px;color:var(--ink);background:#fff;min-height:34px}
+.sunp .r2{display:flex;gap:10px;align-items:center;margin-top:8px}
+.sunp input[type=range]{flex:1;accent-color:#E8A33D;height:30px}
+.sunp .play{width:40px;height:40px;border-radius:50%;background:var(--deep);color:#fff;font-size:15px;flex:none}
+.sunp .tm{font-size:22px;font-weight:800;color:var(--deep);min-width:64px;font-variant-numeric:tabular-nums}
+.sunp .ro{font-size:13px;color:var(--mute);font-weight:600;margin-top:4px;line-height:1.4}.sunp .ro b{color:var(--ink)}
+.sunp .xx{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#eef4f5;font-size:18px}
+.sunbox{margin:8px 20px 0;padding:10px 12px;border-radius:12px;background:#fdf3e1;color:#7a4e0c;font-weight:600;font-size:13.5px;line-height:1.45}.sunbox b{color:#5a3806}
+@media(max-width:700px){.sunp{top:64px}}
+@media(max-width:700px){
+ .brand img{height:26px}.brand b{font-size:14px}.brand small{font-size:11.5px}
+ .stat{display:none}
+ .card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:56vh;border-radius:20px 20px 0 0;transform:translateY(110%)}
+ .grid b{font-size:16px}.price b{font-size:30px}
+ .hg{grid-template-columns:1fr;text-align:left}.hg div{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:0 10px}.hg svg{grid-row:span 2;margin:0}
+ .comp{top:70px;bottom:auto;right:12px;width:48px;height:48px}.comp svg{width:38px;height:38px}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.mk{animation:none}}
+.back{pointer-events:auto;display:grid;place-items:center;width:48px;height:50px;border-radius:14px;background:#fff;color:var(--deep);font-size:30px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,40,50,.18)}
+.lm{position:fixed;left:0;top:0;pointer-events:none;background:#fff;color:var(--ink);border-radius:10px;padding:4px 9px 4px 7px;font-size:12.5px;font-weight:700;box-shadow:0 4px 14px rgba(0,40,50,.22);white-space:nowrap;display:flex;gap:6px;align-items:center;z-index:1}
+.lm i{width:10px;height:10px;border-radius:50%;flex:none}.lm em{font-style:normal;color:var(--tq2);font-weight:800}.lm.big{background:var(--deep);color:#fff;font-size:14px;padding:6px 12px}
+.uc{z-index:1;position:fixed;left:0;top:0;border:0;cursor:pointer;font:800 11px Manrope,sans-serif;padding:3px 7px;border-radius:8px;color:#fff;background:#2f9e68;box-shadow:0 3px 10px rgba(0,30,38,.3);white-space:nowrap;min-width:26px}
+.uc.sold{background:#8f989b}.uc.sel{background:var(--tq);color:var(--deep);outline:2px solid #fff}
+.uc:focus-visible{outline:3px solid var(--tq)}
+.bc{z-index:1;position:fixed;left:0;top:0;border:0;cursor:pointer;font:700 12px Manrope,sans-serif;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.95);color:var(--ink);box-shadow:0 4px 14px rgba(0,30,38,.25);white-space:nowrap;display:flex;gap:6px;align-items:baseline}
+.bc b{font-size:13px;color:var(--deep)}.bc span{color:#17784a;font-size:11.5px}
+.top,.rail,.comp{z-index:3}
+@media(max-width:700px){.bc span{display:none}.bc{padding:4px 8px}}
+.pw{width:100%!important;max-width:1400px;margin:0 auto}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="load" id="load">Verde Mare 3D model yükleniyor…</div>
+<canvas id="c" tabindex="0" aria-label="Verde Mare 3D site planı"></canvas>
+
+<div class="top">
+  <a class="back" href="../index.html" aria-label="Projelere dön">‹</a>
+  <div class="brand"><img src="caria.png" alt="Caria Estates International"><div><b>Verde Mare</b><small>Tatlısu · Kuzey Kıbrıs</small></div></div>
+  <div class="stat" id="stat"></div>
+</div>
+
+<div class="rail">
+  <div class="row" id="rowType"><span class="lb">Tip</span></div>
+  <div class="row" id="rowView"><span class="lb">Görünüm</span><button class="chip" id="vAv" aria-pressed="true">Sadece müsait</button><button class="chip" id="vGal">Görseller</button><button class="chip" id="vTop">Kuşbakışı</button><button class="chip" id="vEnv" aria-pressed="false">Çevre</button></div>
+</div>
+
+<div class="comp" aria-hidden="true"><svg viewBox="0 0 48 48"><g id="needle"><path d="M24 5l6 19h-12z" fill="#E5483B"/><path d="M24 43l6-19h-12z" fill="#00303C"/><text x="24" y="15.5" text-anchor="middle" font-size="7" font-weight="800" fill="#fff" font-family="Manrope">K</text></g></svg></div>
+<div id="chips"></div>
+<aside class="card" id="card" aria-live="polite"></aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Görüntüleyici">
+  <div class="mh"><b id="mt">Plan</b><button class="x" id="mprev" aria-label="Önceki">‹</button><button class="x" id="mnext" aria-label="Sonraki">›</button><button class="x" id="mx" aria-label="Kapat">×</button></div>
+  <div class="mb"><div class="pw"><img id="mimg" alt=""></div></div>
+</div>
+
+<div class="help" id="help">
+  <div class="hbox">
+    <h3>Verde Mare'yi keşfedin</h3>
+    <p>Bir bloğa dokunun, yaklaşsın. Sonra daire etiketine dokunun; fiyatı ve bilgileri açılsın.</p>
+    <div class="hg">
+      <div><svg viewBox="0 0 48 48" fill="none" stroke="#3CB8C6" stroke-width="2.4" stroke-linecap="round"><path d="M10 26a14 14 0 0 1 28 0"/><path d="M34 20l4 6 5-5"/><circle cx="24" cy="32" r="4" fill="#3CB8C6"/></svg><b>Etrafında dön</b><span>Tek parmak · sol tık ile sürükle</span></div>
+      <div><svg viewBox="0 0 48 48" fill="none" stroke="#3CB8C6" stroke-width="2.4" stroke-linecap="round"><path d="M24 8v32M8 24h32M24 8l-4 4M24 8l4 4M24 40l-4-4M24 40l4-4M8 24l4-4M8 24l4 4M40 24l-4-4M40 24l-4 4"/></svg><b>Kaydır</b><span>İki parmak · sağ tık ile sürükle</span></div>
+      <div><svg viewBox="0 0 48 48" fill="none" stroke="#3CB8C6" stroke-width="2.4" stroke-linecap="round"><circle cx="21" cy="21" r="11"/><path d="M29 29l10 10M16 21h10M21 16v10"/></svg><b>Yakınlaştır</b><span>İki parmakla sıkıştır · tekerlek</span></div>
+    </div>
+    <button class="btn" id="go">Başla</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+{
+const WA = '905391186761';
+const FAM = { 'Mulberry': { t: '1+1', c: 0xf2c46b }, 'Laurel': { t: '2+1', c: 0x8fd07a }, 'Carob': { t: '3+1', c: 0x9d9cf0 }, 'Almond': { t: '4+1', c: 0x6fd9e6 }, 'Almond Plus': { t: '4+1', c: 0x4a86c8 } };
+const PLANP = { 'Carob': [2, 3], 'Almond Plus': [4, 5], 'Almond': [6, 7], 'Laurel': [8, 9, 10], 'Mulberry': [11, 12, 13] };
+const KIND = { Garden: 'Bahçe katı', Penthouse: 'Çatı katı (penthouse)', Villa: 'Müstakil villa' };
+const gbp = n => '£' + Math.round(n).toLocaleString('de-DE');
+const m2 = v => v == null ? '–' : v.toFixed(2).replace('.', ',') + ' m²';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const D = await (await fetch('data.json')).json();
+const U = {}; D.units.forEach(u => U[u.no] = u);
+const S = D.S;
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xcfe3ea); scene.fog = new THREE.Fog(0xcfe3ea, 1400, 4200); const FOG0 = [1400, 4200];
+const camera = new THREE.PerspectiveCamera(40, 1, 1, 160000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 25; controls.maxDistance = 60000;
+controls.maxPolarAngle = Math.PI * 0.46; controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+scene.add(new THREE.HemisphereLight(0xf4fbff, 0x8a8468, 1.2));
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.5);
+sun.position.set(-180, 260, 160); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -320, right: 320, top: 320, bottom: -320, near: 10, far: 900 }); sun.shadow.bias = -0.0006;
+scene.add(sun);
+
+// ground: the developer's aerial render, at true scale
+const texLoader = new THREE.TextureLoader();
+const gTex = texLoader.load('ground.jpg'); gTex.colorSpace = THREE.SRGBColorSpace; gTex.anisotropy = 8;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(S, S), new THREE.MeshStandardMaterial({ map: gTex, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+// island outline (Natural Earth, coarse) + sea around it
+const LAND = [[[-144, 48128], [-144, 47755], [-471, 47755], [-1124, 47755], [-1124, 47194], [-1451, 47008], [-2104, 46821], [-1778, 46634], [-1451, 46634], [-798, 46821], [-471, 47194], [-144, 47194], [509, 47194], [835, 47381], [1162, 47941], [835, 47941], [509, 47941], [182, 48128], [-144, 48128]], [[-3737, 45327], [-3737, 45141], [-4064, 44954], [-3737, 44394], [-3737, 44020], [-3411, 43834], [-2757, 43834], [-2757, 44954], [-3411, 45141], [-3737, 45327]], [[-7330, 46821], [-7330, 48501], [-9290, 49248], [-11576, 51675], [-12229, 52982], [-12883, 54849], [-13536, 56716], [-13536, 58770], [-13536, 60824], [-13536, 61758], [-14516, 62131], [-15169, 62504], [-15496, 64558], [-16149, 65118], [-17455, 65678], [-20395, 65678], [-21701, 65865], [-22355, 66799], [-23335, 68106], [-24314, 69226], [-25621, 69786], [-28561, 70346], [-31173, 71653], [-33460, 72213], [-34766, 70533], [-34766, 73707], [-37379, 75200], [-44238, 76694], [-45545, 77254], [-46198, 77814], [-47505, 78561], [-48811, 78935], [-55343, 78001], [-61876, 78935], [-63182, 79308], [-64489, 80055], [-68735, 83976], [-69715, 85843], [-71675, 85843], [-73634, 86216], [-74288, 86963], [-74941, 86589], [-75267, 84909], [-73961, 83976], [-73634, 84536], [-72001, 84536], [-72001, 81548], [-75267, 81175], [-76247, 82295], [-76900, 83415], [-77227, 82855], [-78534, 82295], [-78860, 83042], [-81473, 82295], [-83106, 80988], [-83760, 80055], [-83760, 78561], [-84413, 78748], [-85066, 78748], [-85393, 78748], [-86046, 78748], [-86373, 78561], [-86699, 79121], [-87026, 79681], [-87352, 80055], [-88659, 80241], [-89312, 81922], [-90945, 81548], [-92252, 81362], [-92905, 82109], [-92578, 83789], [-93885, 84162], [-97478, 84722], [-101397, 83976], [-104990, 82295], [-109563, 79495], [-111196, 78748], [-113155, 78188], [-117075, 77814], [-118708, 77254], [-120015, 76321], [-123607, 73333], [-124261, 72773], [-124914, 69599], [-125240, 69039], [-125240, 67919], [-127200, 62131], [-128180, 61384], [-130140, 60077], [-131120, 59144], [-131773, 58023], [-132426, 56716], [-132426, 55223], [-131773, 53916], [-133406, 50929], [-133733, 49808], [-133733, 47381], [-134059, 45327], [-136019, 41967], [-136672, 40286], [-136999, 37486], [-136672, 35432], [-135692, 34685], [-133733, 35992], [-131120, 38979], [-129813, 40100], [-127853, 40846], [-124261, 40660], [-120994, 38979], [-118055, 36366], [-116095, 33378], [-114789, 30018], [-113809, 28150], [-112502, 27030], [-112176, 26470], [-111849, 26097], [-111522, 25723], [-110869, 25910], [-110216, 26470], [-109563, 26657], [-108583, 26470], [-107930, 27590], [-106623, 28524], [-105317, 28711], [-104337, 28524], [-103030, 27590], [-102377, 26283], [-101724, 24790], [-99111, 25163], [-98458, 28150], [-97804, 29644], [-97151, 30764], [-95518, 31511], [-93232, 32258], [-91272, 33192], [-89639, 34125], [-88659, 35059], [-88332, 36552], [-88332, 37672], [-87679, 38606], [-86699, 38979], [-86046, 38979], [-83760, 38233], [-82453, 37486], [-82126, 36926], [-81473, 35805], [-80820, 35432], [-80167, 35805], [-79513, 36552], [-78207, 37486], [-76900, 37486], [-75594, 36739], [-73961, 35059], [-72328, 33378], [-70695, 32631], [-68735, 31324], [-67755, 30391], [-66775, 30204], [-64489, 30578], [-62203, 30951], [-59916, 30951], [-58610, 30391], [-57956, 30018], [-57303, 29084], [-55343, 27404], [-53710, 27404], [-52731, 27964], [-51424, 28524], [-50118, 28524], [-49464, 28897], [-48158, 30391], [-47178, 31511], [-45871, 32445], [-43585, 33005], [-42932, 32631], [-42605, 32071], [-42279, 31138], [-41299, 30391], [-39339, 28337], [-38686, 28150], [-37053, 28337], [-34766, 27964], [-33133, 27777], [-32807, 28150], [-32807, 29457], [-32480, 31138], [-31827, 31885], [-30847, 33005], [-29540, 34312], [-29214, 35059], [-29214, 36926], [-29214, 38793], [-29214, 40846], [-29867, 43460], [-30520, 45327], [-30194, 46821], [-29214, 47941], [-28234, 47941], [-26927, 47568], [-26274, 45701], [-25948, 42527], [-25294, 42153], [-24641, 41407], [-23988, 40660], [-23008, 41407], [-23008, 44020], [-22681, 45514], [-21375, 46074], [-19742, 45327], [-19088, 43834], [-18435, 43274], [-17455, 43460], [-16149, 44207], [-15496, 44020], [-14842, 43647], [-13863, 44020], [-12883, 44394], [-10923, 45514], [-9943, 45701], [-8963, 45701], [-7330, 46821]], [[10634, 38793], [11614, 39166], [12594, 39540], [13574, 39913], [14880, 39913], [16187, 39166], [17820, 39166], [18800, 39726], [19779, 40286], [20759, 40100], [21413, 39726], [21739, 39166], [23046, 40286], [24352, 41780], [25332, 44767], [26312, 46821], [27618, 48501], [28598, 49248], [27618, 49435], [25005, 49248], [22719, 48501], [21739, 47381], [20759, 46821], [15860, 47568], [11614, 48688], [10634, 49248], [9981, 50182], [7368, 49622], [5735, 49995], [5081, 49435], [6061, 48501], [7041, 48315], [7041, 46448], [5408, 46261], [4102, 45327], [4428, 42900], [3775, 42153], [1489, 41220], [2142, 39913], [2795, 39353], [4102, 38793], [4755, 39166], [5408, 39913], [6715, 39540], [7694, 38793], [8348, 38046], [9001, 37486], [10634, 38793]], [[11287, 37859], [11287, 37672], [11941, 37486], [12594, 36552], [11941, 35432], [11287, 35432], [11287, 34872], [10961, 34498], [10634, 33378], [9981, 33192], [9654, 32258], [8348, 32258], [8021, 34312], [8021, 35992], [8674, 36926], [8021, 37486], [7694, 38046], [6388, 38979], [5408, 39166], [4755, 38419], [3775, 38046], [1489, 39726], [1162, 41033], [509, 41220], [-471, 41033], [-1451, 41967], [-3737, 40286], [-5697, 41967], [-6677, 42153], [-6350, 41033], [-5697, 38606], [-6024, 38046], [-7004, 38046], [-7983, 38979], [-9290, 39353], [-9943, 40286], [-9616, 41407], [-9290, 41780], [-10270, 42153], [-11576, 41967], [-11903, 42153], [-13209, 42153], [-15169, 40286], [-16476, 40846], [-17455, 41780], [-18435, 41593], [-19742, 40660], [-20068, 38979], [-20722, 38046], [-21375, 37486], [-22028, 37486], [-22355, 38046], [-22355, 39166], [-23008, 39353], [-23988, 38793], [-24968, 38793], [-25621, 38793], [-26274, 39166], [-26927, 41220], [-27254, 41967], [-27581, 43460], [-27581, 44581], [-27581, 45141], [-28561, 44954], [-28887, 43834], [-28234, 41220], [-27581, 39166], [-27581, 36926], [-27581, 35059], [-28234, 33938], [-30194, 30951], [-31173, 29084], [-32153, 26844], [-32480, 25350], [-32807, 24043], [-33460, 23483], [-34766, 23670], [-35746, 24603], [-36399, 25723], [-37053, 26283], [-39666, 27030], [-41299, 27030], [-42279, 27590], [-43912, 27404], [-46525, 26844], [-49138, 26470], [-50771, 25723], [-53710, 24416], [-56650, 24976], [-57956, 25537], [-60243, 27777], [-61223, 27964], [-62203, 26657], [-63836, 27217], [-65795, 28337], [-68082, 28897], [-69715, 29831], [-72001, 30951], [-73634, 33005], [-75921, 34125], [-76900, 34312], [-77880, 34498], [-78860, 34312], [-81147, 34125], [-82126, 34312], [-82780, 34685], [-83760, 35805], [-84086, 36739], [-85719, 36552], [-86373, 34312], [-88006, 32631], [-89639, 31511], [-92905, 30764], [-94211, 30204], [-95518, 29644], [-96498, 28524], [-97151, 27404], [-97151, 26097], [-97151, 25350], [-94211, 25723], [-91272, 26657], [-88985, 28150], [-86699, 29084], [-83106, 28150], [-80820, 26097], [-78860, 23296], [-77554, 19749], [-76900, 15641], [-76900, 8173], [-77227, 4999], [-78207, 1452], [-75921, 1825], [-72328, 4065], [-70368, 4626], [-64816, 5746], [-58283, 5372], [-47178, 6866], [-45545, 7613], [-32153, 9106], [-11250, 5746], [-3737, 1452], [182, -602], [4755, 145], [9654, -1349], [23046, -6577], [26639, -9191], [31538, -11058], [36111, -15725], [38723, -16286], [43949, -17779], [48849, -19273], [52442, -21700], [69099, -29542], [72366, -30849], [73345, -31035], [73019, -30662], [72692, -30288], [72366, -29915], [72366, -29542], [72039, -26368], [71712, -25621], [71059, -25434], [68773, -25061], [68446, -24687], [59627, -19086], [51788, -12178], [32191, -416], [29578, 1825], [27618, 4626], [25985, 8173], [25005, 9667], [23699, 10600], [21413, 10787], [19126, 10227], [17166, 10040], [15207, 10974], [12920, 14708], [11614, 16761], [11287, 18628], [10634, 27217], [11941, 28150], [15533, 31885], [16187, 33005], [16840, 34498], [17820, 35805], [20759, 38419], [20433, 38793], [16513, 37859], [14227, 38793], [12920, 38606], [11941, 38233], [11287, 37859]], [[-103683, 24790], [-103683, 25163], [-104010, 26283], [-104990, 27217], [-105970, 27404], [-106950, 26283], [-107276, 25723], [-105643, 24976], [-103683, 24790]]];
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(300000, 300000), new THREE.MeshStandardMaterial({ color: 0x1d5f86, roughness: 0.25, metalness: 0.1 }));
+sea.rotation.x = -Math.PI / 2; sea.position.y = -40; scene.add(sea);
+const landMat = new THREE.MeshStandardMaterial({ color: 0x8c8a6c, roughness: 1 });
+LAND.forEach(r => { const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(r.map(([x, z]) => new THREE.Vector2(x, -z)))), landMat);
+  m.rotation.x = -Math.PI / 2; m.position.y = -6; m.receiveShadow = true; scene.add(m); });
+// nearby places at their real coordinates
+const POI = [{"n": "Tatlısu merkez: market, eczane, sağlık ocağı, 112", "k": "m", "e": -3427, "s": 2197, "d": 4074}, {"n": "Davlos Market", "k": "s", "e": -6437, "s": 4234, "d": 7705}, {"n": "Tatlısu Belediyesi", "k": "p", "e": -2657, "s": 4259, "d": 5020}, {"n": "Zambak Plaj & Restoran", "k": "b", "e": 3276, "s": -12, "d": 3276}, {"n": "Kaplıca Plajı", "k": "b", "e": 10592, "s": -1539, "d": 10703}, {"n": "Kantara Kalesi", "k": "p", "e": 12757, "s": 565, "d": 12770}, {"n": "Korineum Golf", "k": "g", "e": -24136, "s": 9475, "d": 25929}, {"n": "Esentepe Eczanesi", "k": "e", "e": -18286, "s": 7878, "d": 19911}, {"n": "İskele Sağlık Ocağı", "k": "m", "e": 10509, "s": 13836, "d": 17375}, {"n": "Ercan Havalimanı", "k": "a", "e": -25987, "s": 28376, "d": 38477}, {"n": "Girne merkez", "k": "p", "e": -42127, "s": 8285, "d": 42934}];
+const PC = { s: '#5E8A4F', e: '#d9534f', m: '#c0392b', p: '#1C93A2', b: '#2E86C1', g: '#7DAA3C', a: '#00303C' };
+const PN = { s: 'Market', e: 'Eczane', m: 'Sağlık', p: 'Önemli yer', b: 'Plaj', g: 'Golf', a: 'Havalimanı' };
+const poiGroup = new THREE.Group(); poiGroup.visible = false; scene.add(poiGroup);
+const poiL = POI.map(p => {
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(90, 90, 900, 12), new THREE.MeshBasicMaterial({ color: PC[p.k] }));
+  pin.position.set(p.e, 450, p.s); poiGroup.add(pin);
+  const el = document.createElement('div'); el.className = 'lm';
+  const d = p.d < 1000 ? Math.round(p.d / 10) * 10 + ' m' : (p.d / 1000).toFixed(1).replace('.', ',') + ' km';
+  el.innerHTML = `<i style="background:${PC[p.k]}"></i>${esc(p.n)} <em>${d}</em>`; el.title = PN[p.k];
+  document.getElementById('chips').appendChild(el); return { el, v: new THREE.Vector3(p.e, 950, p.s), on: true };
+});
+const meEl = document.createElement('div'); meEl.className = 'lm big'; meEl.textContent = 'Verde Mare';
+document.getElementById('chips').appendChild(meEl); const meL = { el: meEl, v: new THREE.Vector3(0, 1300, 0), on: true };
+const mePin = new THREE.Mesh(new THREE.CylinderGeometry(160, 160, 1200, 16), new THREE.MeshBasicMaterial({ color: 0x3CB8C6 })); mePin.position.y = 600; poiGroup.add(mePin);
+
+// facade texture: white render, natural-stone piers, timber pergola band
+function facade() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#f4f1ea'; x.fillRect(0, 0, 512, 256);
+  const stone = (sx, w) => { for (let i = 0; i < 70; i++) { x.fillStyle = `hsl(${30 + Math.random() * 12},${12 + Math.random() * 14}%,${48 + Math.random() * 22}%)`;
+    x.fillRect(sx + Math.random() * w, Math.random() * 256, 8 + Math.random() * 16, 6 + Math.random() * 10); } };
+  x.fillStyle = '#9c8a72'; x.fillRect(0, 0, 44, 256); stone(0, 34);
+  [[80, 30, 120, 86], [300, 30, 120, 86], [80, 150, 120, 96], [300, 150, 120, 96]].forEach(([a, b, w, h]) => {
+    x.fillStyle = '#6e5b45'; x.fillRect(a - 4, b - 4, w + 8, h + 8); const g = x.createLinearGradient(0, b, 0, b + h);
+    g.addColorStop(0, '#5f7f8c'); g.addColorStop(1, '#2c3b41'); x.fillStyle = g; x.fillRect(a, b, w, h); });
+  x.fillStyle = '#a07b55'; for (let i = 0; i < 512; i += 10) x.fillRect(i, 128, 5, 8);
+  x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(0, 124, 512, 4);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  t.repeat.set(1 / 8, 1 / 6.6); return t;
+}
+const fTex = facade();
+const rTex = gTex.clone(); rTex.repeat.set(1 / S, 1 / S); rTex.offset.set(0.5, 0.5); rTex.needsUpdate = true;
+const roofMat = new THREE.MeshStandardMaterial({ map: rTex, roughness: 0.9 });
+const bMeshes = [];
+D.blds.forEach((b, i) => {
+  const sh = new THREE.Shape(b.poly.map(([x, z]) => new THREE.Vector2(x, -z)));
+  const g = new THREE.ExtrudeGeometry(sh, { depth: b.h, bevelEnabled: false });
+  const wall = new THREE.MeshStandardMaterial({ map: fTex, color: 0xffffff, roughness: 0.85, transparent: true });
+  const m = new THREE.Mesh(g, [roofMat, wall]); m.rotation.x = -Math.PI / 2; m.castShadow = m.receiveShadow = true;
+  m.userData = { i, wall }; scene.add(m); bMeshes.push(m);
+});
+// units per building
+const bUnits = D.blds.map(() => []); D.units.forEach(u => bUnits[u.b].push(u));
+
+// ---------- UI ----------
+let selFam = 'all', onlyAv = false, selNo = null, focusBlk = null;
+const stat = document.getElementById('stat');
+const cnt = st => D.units.filter(u => u.st === st).length;
+stat.innerHTML = `<span><i class="dot" style="background:#45c486"></i>Müsait ${cnt('av')}</span><span><i class="dot" style="background:#a3acaf"></i>Satıldı ${cnt('sold')}</span>`;
+const rowT = document.getElementById('rowType');
+[['Tümü', 'all'], ['1+1 Mulberry', 'Mulberry'], ['2+1 Laurel', 'Laurel'], ['3+1 Carob', 'Carob'], ['4+1 Almond', 'Almond'], ['4+1 Almond Plus', 'Almond Plus']].forEach(([t, v]) => {
+  const b = document.createElement('button'); b.className = 'chip'; b.textContent = t; b.setAttribute('aria-pressed', v === 'all');
+  b.onclick = () => { selFam = v; [...rowT.querySelectorAll('.chip')].forEach(c => c.setAttribute('aria-pressed', c === b)); apply(); };
+  rowT.appendChild(b);
+});
+const vAv = document.getElementById('vAv'); vAv.setAttribute('aria-pressed', false);
+vAv.onclick = () => { onlyAv = !onlyAv; vAv.setAttribute('aria-pressed', onlyAv); apply(); };
+const match = u => (selFam === 'all' || u.fam === selFam) && (!onlyAv || u.st === 'av');
+
+// chips: one per unit (shown close up) and one per block (shown from afar)
+const chipsEl = document.getElementById('chips');
+const uChips = D.units.map(u => {
+  const el = document.createElement('button'); el.className = 'uc ' + u.st; el.dataset.no = u.no;
+  el.textContent = u.fam === 'Mulberry' || u.fam === 'Laurel' ? u.no.split('-')[1] : u.no;
+  el.setAttribute('aria-label', 'Daire ' + u.no); el.onclick = e => { e.stopPropagation(); show(u.no); };
+  chipsEl.appendChild(el);
+  const h = (D.blds[u.b]?.h || 7) + 1.6 + u.lvl * 0;
+  return { el, u, v: new THREE.Vector3(u.x, u.fam === 'Mulberry' || u.fam === 'Laurel' ? (u.lvl ? 5.6 : 2.4) : h, u.z) };
+});
+const bChips = D.blocks.filter(b => b.n > 1).map(b => {
+  const us = D.units.filter(u => u.blk === b.k);
+  const el = document.createElement('button'); el.className = 'bc';
+  el.onclick = e => { e.stopPropagation(); focusBlock(b); };
+  chipsEl.appendChild(el);
+  return { el, b, us, v: new THREE.Vector3(b.x, 10, b.z) };
+});
+function apply() {
+  bMeshes.forEach(m => {
+    const us = bUnits[m.userData.i], on = !us.length || us.some(match);
+    const allSold = us.length && us.every(u => u.st === 'sold');
+    m.userData.wall.color.setHex(allSold ? 0xb9bec0 : 0xffffff);
+    m.userData.wall.opacity = on ? 1 : 0.25; m.userData.wall.depthWrite = on;
+    m.material[0].transparent = false;
+  });
+  uChips.forEach(c => { c.on = match(c.u); c.el.classList.toggle('sel', c.u.no === selNo); });
+  bChips.forEach(c => { const m = c.us.filter(match); c.on = m.length > 0; const av = m.filter(u => u.st === 'av').length;
+    c.el.innerHTML = `<b>${esc(c.b.k)}</b><span>${av}/${c.us.length} müsait</span>`; });
+  dirty = true;
+}
+
+// ---------- card ----------
+const card = document.getElementById('card');
+function show(no) {
+  selNo = no; const u = U[no]; apply();
+  const pc = u.st === 'av' ? ['#dff5e9', '#17784a', 'Müsait'] : ['#eceff0', '#59656a', 'Satıldı'];
+  const price = u.st !== 'av' ? `<div class="price"><small>Durum</small><b style="color:#59656a">Satıldı</b></div>`
+    : u.p ? `<div class="price"><small>Fiyat</small><b>${gbp(u.p)}</b></div>` : `<div class="price"><small>Fiyat</small><b style="font-size:24px">Fiyat için sorunuz</b></div>`;
+  const rows = [['Proje', 'Verde Mare'], ['Blok', u.blk], ['Daire No', u.no], ['Tip', `${u.t} ${u.fam}`], ['Konum', KIND[u.kind] || u.kind], ['İç alan', m2(u.net)]];
+  if (u.cov) rows.push(['Kapalı teras', m2(u.cov)]); if (u.open) rows.push(['Açık teras / bahçe', m2(u.open)]);
+  if (u.roof) rows.push(['Çatı terası', m2(u.roof)]); if (u.pool) rows.push(['Özel havuz', m2(u.pool)]);
+  rows.push(['Toplam alan', m2(u.tot)]);
+  const msg = encodeURIComponent(`Merhaba Furkan Bey, Verde Mare ${u.no} numaralı daire (${u.t} ${u.fam}) hakkında bilgi almak istiyorum.`);
+  card.innerHTML = `<div class="ch"><small>VERDE MARE · ${esc(u.fam.toUpperCase())}</small><h2>${esc(u.no)}</h2>
+    <span class="pill" style="background:${pc[0]};color:${pc[1]}">${pc[2]}</span><button class="x" id="cx" aria-label="Kapat">×</button></div>
+    ${price}<div class="grid">${rows.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join('')}</div>
+    <div class="sea">Kampanya: %35 peşinat + kalan %65 3 yıl faizsiz, veya %50 peşinat + %50 5 yıl faizsiz. Beyaz eşya dahil.</div>
+    <div class="acts">
+      <button class="btn p" id="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h9v9M12 3v5"/></svg>Tip planını gör</button>
+      <a class="btn wa" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3C6.9 3 3 6.6 3 11c0 2.3 1.1 4.4 2.9 5.8L5 21l4.4-2.3c.8.2 1.7.3 2.6.3 5.1 0 9-3.6 9-8s-3.9-8-9-8z"/></svg>Bu daireyi WhatsApp'tan sor</a>
+    </div>
+    <div class="note">Fiyatlar 23.07.2026 tarihli fiyat listesine göredir (£). Kampanya koşulları sınırlı süreli; kampanya sonrası finansmana yıllık %10 faiz uygulanır.</div>`;
+  card.classList.add('on');
+  document.getElementById('cx').onclick = hide;
+  document.getElementById('plan').onclick = () => openViewer(PLANP[u.fam].map(p => [`plan-${String(p).padStart(2, '0')}.jpg`, `${u.t} ${u.fam} · tip planı`]));
+}
+function hide() { card.classList.remove('on'); selNo = null; apply(); }
+
+// ---------- viewer (plans / gallery) ----------
+const modal = document.getElementById('modal'), mimg = document.getElementById('mimg'), mt = document.getElementById('mt');
+let vList = [], vi = 0;
+function openViewer(list) { vList = list; vi = 0; showV(); modal.classList.add('on'); }
+function showV() { const [src, t] = vList[vi]; mimg.src = src; mt.textContent = `${t} · ${vi + 1}/${vList.length}`; }
+document.getElementById('mprev').onclick = () => { vi = (vi - 1 + vList.length) % vList.length; showV(); };
+document.getElementById('mnext').onclick = () => { vi = (vi + 1) % vList.length; showV(); };
+document.getElementById('mx').onclick = () => modal.classList.remove('on');
+document.getElementById('vGal').onclick = () => openViewer([['g3.jpg', 'Mulberry dış cephe'], ['g4.jpg', 'Daire iç mekân'], ['g1.jpg', 'Havuz ve teras'], ['g2.jpg', 'Ortak havuz'], ['g5.jpg', 'SPA · hamam']]);
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (modal.classList.contains('on')) modal.classList.remove('on'); else hide(); }
+  if (modal.classList.contains('on') && e.key === 'ArrowRight') document.getElementById('mnext').click();
+  if (modal.classList.contains('on') && e.key === 'ArrowLeft') document.getElementById('mprev').click(); });
+
+// ---------- camera ----------
+let tw = null, dirty = true;
+function flyTo(pos, tgt, ms = 1200) {
+  const p0 = camera.position.clone(), t0 = controls.target.clone(), s0 = performance.now();
+  tw = t => { const k = Math.min(1, (t - s0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    camera.position.lerpVectors(p0, pos, e); controls.target.lerpVectors(t0, tgt, e); if (k >= 1) tw = null; };
+}
+function focusBlock(b) {
+  focusBlk = b.k; controls.autoRotate = false;
+  const tgt = new THREE.Vector3(b.x, 3, b.z), dir = camera.position.clone().sub(controls.target).setY(0).normalize();
+  flyTo(tgt.clone().add(dir.multiplyScalar(48)).setY(42), tgt);
+}
+let envOn = false; const vEnv = document.getElementById('vEnv');
+function setEnv(on) { envOn = on; vEnv.setAttribute('aria-pressed', on); poiGroup.visible = on; controls.autoRotate = false;
+  if (on) { scene.fog.near = 60000; scene.fog.far = 150000; const mob = innerWidth < innerHeight; flyTo(new THREE.Vector3(-4000, mob ? 52000 : 30000, mob ? 22000 : 16000), new THREE.Vector3(-4000, 0, 4000), 1600); }
+  else { scene.fog.near = FOG0[0]; scene.fog.far = FOG0[1]; const sd = innerWidth < innerHeight ? 1.75 : 1; flyTo(new THREE.Vector3(260 * sd, 330 * sd, 420 * sd), new THREE.Vector3(0, 0, 20), 1600); }
+  dirty = true; }
+vEnv.onclick = () => setEnv(!envOn);
+document.getElementById('vTop').onclick = () => { controls.autoRotate = false; flyTo(new THREE.Vector3(0, innerWidth < innerHeight ? 980 : 700, 60), new THREE.Vector3(0, 0, 0)); };
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 700 ? 52 : 40; camera.updateProjectionMatrix(); dirty = true; }
+addEventListener('resize', resize); resize();
+const sd = innerWidth < innerHeight ? 1.75 : 1;
+camera.position.set(260 * sd, 330 * sd, 420 * sd); controls.target.set(0, 0, 20);
+controls.autoRotate = true; controls.autoRotateSpeed = 0.35;
+canvas.addEventListener('pointerdown', () => { controls.autoRotate = false; });
+controls.addEventListener('change', () => dirty = true);
+
+// tap on a building → focus its block
+const ray = new THREE.Raycaster(), pt = new THREE.Vector2(); let down = null;
+canvas.addEventListener('pointerdown', e => down = { x: e.clientX, y: e.clientY, t: performance.now() });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || performance.now() - down.t > 600) { down = null; return; } down = null;
+  pt.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(pt, camera);
+  const hit = ray.intersectObjects(bMeshes, false)[0];
+  if (!hit) { hide(); return; }
+  const us = bUnits[hit.object.userData.i]; if (!us.length) return;
+  if (us.length === 1) show(us[0].no); else focusBlock(D.blocks.find(b => b.k === us[0].blk));
+});
+
+const needle = document.getElementById('needle'), tmp = new THREE.Vector3();
+function place(list, show) {
+  const w = innerWidth, h = innerHeight;
+  list.forEach(c => { if (!show || !c.on) { c.el.style.display = 'none'; return; }
+    tmp.copy(c.v).project(camera); const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
+    c.el.style.display = vis ? '' : 'none';
+    if (vis) c.el.style.transform = `translate(${((tmp.x * .5 + .5) * w).toFixed(1)}px,${((-tmp.y * .5 + .5) * h).toFixed(1)}px) translate(-50%,-50%)`; });
+}
+function frame(t) {
+  if (tw) { tw(t); dirty = true; }
+  controls.update();
+  { const nn = Math.max(1, camera.position.distanceTo(controls.target) / 300); if (Math.abs(camera.near - nn) / nn > 0.2) { camera.near = nn; camera.updateProjectionMatrix(); } }
+  renderer.render(scene, camera);
+  if (dirty || controls.autoRotate) {
+    const dist = camera.position.distanceTo(controls.target), close = dist < 170;
+    place(uChips.map(c => (c.u.kind === 'Villa' ? Object.assign(c, { on: c.on }) : c)).filter(c => close || c.u.kind === 'Villa'), true);
+    uChips.forEach(c => { if (!close && c.u.kind !== 'Villa') c.el.style.display = 'none'; });
+    place(bChips, !close && dist < 3000); place(poiL, envOn && dist > 2500); place([meL], envOn && dist > 2500);
+    if (dist > 3000) uChips.forEach(c => c.el.style.display = 'none');
+    camera.getWorldDirection(tmp); needle.setAttribute('transform', `rotate(${(-Math.atan2(tmp.x, -tmp.z) * 180 / Math.PI).toFixed(1)} 24 24)`);
+    dirty = false;
+  }
+  requestAnimationFrame(frame);
+}
+apply(); requestAnimationFrame(frame);
+const ld = document.getElementById('load'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 450);
+document.getElementById('go').onclick = () => { document.getElementById('help').remove(); canvas.focus(); };
+window.__vm = { show, camera, controls, focusBlock, D, setEnv };
+}
+</script>
+
+</body>
+</html>

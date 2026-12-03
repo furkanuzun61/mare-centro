@@ -1,704 +1,152 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Mare Centro · 3D Satış Planı</title>
+<title>Caria Projeler · Kuzey Kıbrıs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm sales-office tool, Caria brand
-   IDEA: the physical sales-office maquette you walk around and tap
-   PICTURE: the building itself, full screen, colour-coded by availability
-   COLOUR and TYPE: Caria deep teal #00303C + turquoise #3CB8C6, cream facade; Manrope
-   LAYOUT: model fills screen; top bar, filter rail, unit card (side on desktop, sheet on phone) */
-:root{--deep:#00303C;--deep2:#0a3f4c;--tq:#3CB8C6;--tq2:#1C93A2;--ice:#F2F7F7;--ink:#0D2128;--mute:#5A7279;
---av:#3FBF7F;--sold:#9AA3A6;--res:#E8A33D;color-scheme:light}
+   IDEA: the wall map in a sales office, pins on the island, each opening a project's 3D plan
+   PICTURE: Northern Cyprus drawn from real outline data, project pins at their coordinates
+   COLOUR and TYPE: Caria deep teal #00303C, turquoise #3CB8C6, ice white land; Manrope
+   LAYOUT: map fills the screen; brand top-left; project cards in a side panel (desktop) or bottom sheet (phone) */
+:root{--deep:#00303C;--tq:#3CB8C6;--tq2:#1C93A2;--ink:#0D2128;--mute:#5A7279;color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#dfe9ea;font:15px/1.45 Manrope,system-ui,sans-serif;color:var(--ink)}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
-button{font:inherit;cursor:pointer;border:0}
-.top{position:fixed;left:12px;right:12px;top:12px;display:flex;align-items:center;gap:12px;pointer-events:none}
-.brand{pointer-events:auto;display:flex;align-items:center;gap:12px;background:var(--deep);color:#fff;border-radius:14px;padding:8px 14px 8px 8px;box-shadow:0 8px 24px rgba(0,40,50,.25)}
-.brand img{height:34px;display:block}
-.brand b{display:block;font-size:16px;letter-spacing:.2px}.brand small{color:#9fd6dd;font-size:12.5px;font-weight:600}
-.stat{pointer-events:auto;margin-left:auto;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:14px;padding:8px 14px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 18px rgba(0,40,50,.12);font-size:13px;font-weight:600}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.rail{position:fixed;left:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 24px);pointer-events:none}
-.row{pointer-events:auto;display:flex;gap:6px;overflow-x:auto;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-radius:14px;padding:6px;box-shadow:0 6px 18px rgba(0,40,50,.14);scrollbar-width:none;width:max-content;max-width:100%}
-.row::-webkit-scrollbar{display:none}
-.row .lb{align-self:center;font-size:12px;font-weight:700;color:var(--mute);padding:0 6px 0 8px;white-space:nowrap}
-.chip{flex:none;min-height:38px;min-width:42px;padding:0 13px;border-radius:10px;background:transparent;color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap}
-.chip:hover{background:#e6f1f2}.chip[aria-pressed=true]{background:var(--deep);color:#fff}
-.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
-.comp{position:fixed;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 6px 18px rgba(0,40,50,.14);display:grid;place-items:center;pointer-events:none}
-.comp svg{width:46px;height:46px;transition:transform .05s linear}
-.card{position:fixed;right:16px;top:76px;width:340px;max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(0,40,50,.28);transform:translateX(120%);transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:5}
-.card.on{transform:none}
-.ch{background:var(--deep);color:#fff;padding:18px 20px 16px;position:relative}
-.ch small{color:#9fd6dd;font-weight:700;font-size:12px;letter-spacing:.4px}
-.ch h2{margin:2px 0 0;font-size:28px;line-height:1.1}
-.x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:22px;line-height:40px}
-.pill{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:800}
-.price{padding:16px 20px 4px}.price small{color:var(--mute);font-weight:700;font-size:12.5px}
-.price b{display:block;font-size:34px;line-height:1.1;color:var(--deep);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:6px 20px 8px}
-.grid div{padding:10px 0;border-bottom:1px solid #e3eeef}
-.grid small{display:block;color:var(--mute);font-weight:700;font-size:12px}.grid b{font-size:17px;white-space:nowrap}
-.sea{margin:6px 20px 0;padding:10px 12px;border-radius:12px;background:#e3f5f7;color:#0b5f6b;font-weight:700;font-size:14px}
-.acts{display:flex;flex-direction:column;gap:10px;padding:16px 20px 20px}
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:12px;font-weight:800;font-size:15.5px;text-decoration:none}
-.btn.p{background:var(--tq);color:var(--deep)}.btn.wa{background:#1FAF5A;color:#fff}.btn svg{width:22px;height:22px}
-.note{font-size:12px;color:var(--mute);padding:0 20px 16px}
-.help{position:fixed;inset:0;background:rgba(0,30,38,.72);display:grid;place-items:center;z-index:9;padding:20px}
-.hbox{background:var(--deep);color:#fff;border-radius:20px;padding:26px 24px 22px;max-width:560px;width:100%;text-align:center}
-.hbox h3{margin:0 0 4px;font-size:22px}.hbox p{margin:0 0 18px;color:#a9d9df}
-.hg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
-.hg div{background:rgba(255,255,255,.06);border:1px solid rgba(60,184,198,.3);border-radius:14px;padding:14px 8px}
-.hg svg{width:44px;height:44px;margin-bottom:6px}.hg b{display:block;font-size:15px}.hg span{font-size:12.5px;color:#a9d9df}
-.hbox .btn{width:100%;background:var(--tq);color:var(--deep)}
-.load{position:fixed;inset:0;display:grid;place-items:center;background:#dfe9ea;z-index:10;font-weight:700;color:var(--deep);transition:opacity .4s}
-.lm{position:fixed;left:0;top:0;pointer-events:none;background:#fff;color:var(--ink);border-radius:10px;padding:4px 9px 4px 7px;font-size:12.5px;font-weight:700;box-shadow:0 4px 14px rgba(0,40,50,.22);white-space:nowrap;display:flex;gap:6px;align-items:center}
-.lm i{width:10px;height:10px;border-radius:50%;flex:none}.lm em{font-style:normal;color:var(--tq2);font-weight:800}
-.lm.big{background:var(--deep);color:#fff;font-size:14px;padding:6px 12px}.lm.big em{color:var(--tq)}
-.lm.seaL{background:#1C93A2;color:#fff;font-size:14px;padding:6px 12px}.lm.seaL em{color:#fff}
-.lbl{position:fixed;left:0;top:0;pointer-events:none;background:rgba(0,48,60,.88);color:#fff;font-weight:800;font-size:12px;padding:2px 7px;border-radius:7px;transform:translate(-50%,-50%);white-space:nowrap}
-.modal{position:fixed;inset:0;background:rgba(0,30,38,.85);z-index:8;display:none;flex-direction:column}
-.modal.on{display:flex}
-.mh{display:flex;align-items:center;gap:12px;color:#fff;padding:12px 16px}.mh b{font-size:17px}.mh .x{position:static;margin-left:auto}
-.mb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 12px 12px}
-.pw{position:relative;width:max(100%,1100px);background:#fff;border-radius:10px;overflow:hidden}
-.pw img{display:block;width:100%}
-.mk{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:4px solid var(--tq);box-shadow:0 0 0 6px rgba(60,184,198,.35);animation:pu 1.4s infinite}
-@keyframes pu{50%{box-shadow:0 0 0 14px rgba(60,184,198,.12)}}
-.sunp{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-radius:16px;box-shadow:0 10px 30px rgba(0,40,50,.2);padding:10px 14px 12px;z-index:4;display:none}
-.sunp.on{display:block}
-.sunp .r1{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.sunp .r1 .chip{min-height:34px;font-size:13px;padding:0 10px}
-.sunp input[type=date]{font:inherit;font-size:14px;font-weight:700;border:1px solid #cfe0e2;border-radius:10px;padding:5px 8px;color:var(--ink);background:#fff;min-height:34px}
-.sunp .r2{display:flex;gap:10px;align-items:center;margin-top:8px}
-.sunp input[type=range]{flex:1;accent-color:#E8A33D;height:30px}
-.sunp .play{width:40px;height:40px;border-radius:50%;background:var(--deep);color:#fff;font-size:15px;flex:none}
-.sunp .tm{font-size:22px;font-weight:800;color:var(--deep);min-width:64px;font-variant-numeric:tabular-nums}
-.sunp .ro{font-size:13px;color:var(--mute);font-weight:600;margin-top:4px;line-height:1.4}.sunp .ro b{color:var(--ink)}
-.sunp .xx{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#eef4f5;font-size:18px}
-.sunbox{margin:8px 20px 0;padding:10px 12px;border-radius:12px;background:#fdf3e1;color:#7a4e0c;font-weight:600;font-size:13.5px;line-height:1.45}.sunbox b{color:#5a3806}
-@media(max-width:700px){.sunp{top:64px}}
-@media(max-width:700px){
- .brand img{height:26px}.brand b{font-size:14px}.brand small{font-size:11.5px}
- .stat{display:none}
- .card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:56vh;border-radius:20px 20px 0 0;transform:translateY(110%)}
- .grid b{font-size:16px}.price b{font-size:30px}
- .hg{grid-template-columns:1fr;text-align:left}.hg div{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:0 10px}.hg svg{grid-row:span 2;margin:0}
- .comp{top:70px;bottom:auto;right:12px;width:48px;height:48px}.comp svg{width:38px;height:38px}
+html,body{margin:0;height:100%;overflow:hidden;font:15px/1.45 Manrope,system-ui,sans-serif;color:var(--ink);background:#0d4a5a}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#map:active{cursor:grabbing}
+.land{fill:#f2f7f7;stroke:#9cc9cf;stroke-width:1.6}
+.south{fill:#c9d9dc;stroke:#a9c3c7;stroke-width:1.2}
+.buffer{fill:#dbe6e7;stroke:none}
+.city text{font-family:Manrope,system-ui,sans-serif;font-weight:600;font-size:calc(var(--k,1)*15px);fill:#33555D;paint-order:stroke;stroke:#f2f7f7;stroke-width:4px}
+.far .city:not(.big){display:none}
+.city.big text{font-weight:800;font-size:calc(var(--k,1)*17px);fill:#0D2128}
+.seaT{font-family:Manrope,system-ui,sans-serif;font-weight:600;font-size:26px;fill:rgba(255,255,255,.35);letter-spacing:10px}
+.pin{cursor:pointer}.pin .halo{fill:rgba(60,184,198,.28);animation:pu 2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pu{50%{transform:scale(1.5);opacity:.4}}
+.pin text{font-family:Manrope,system-ui,sans-serif;font-weight:800;font-size:16px;fill:#fff;paint-order:stroke;stroke:#00303C;stroke-width:5px}
+.top{position:fixed;left:12px;top:12px;display:flex;gap:10px;align-items:center;z-index:3}
+.brand{display:flex;align-items:center;gap:12px;background:var(--deep);color:#fff;border-radius:14px;padding:8px 14px 8px 8px;box-shadow:0 8px 24px rgba(0,20,30,.35)}
+.brand img{height:34px;display:block}.brand b{display:block;font-size:16px}.brand small{color:#9fd6dd;font-size:12.5px;font-weight:600}
+.zoom{position:fixed;right:16px;top:16px;display:flex;flex-direction:column;gap:8px;z-index:3}
+.zoom button{width:44px;height:44px;border-radius:12px;border:0;background:#fff;color:var(--deep);font:800 22px Manrope;box-shadow:0 6px 18px rgba(0,20,30,.25);cursor:pointer}
+.panel{position:fixed;left:12px;top:84px;bottom:12px;width:360px;display:flex;flex-direction:column;gap:12px;overflow:auto;z-index:3;scrollbar-width:none}
+.panel::-webkit-scrollbar{display:none}
+.pc{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 12px 34px rgba(0,20,30,.3);flex:none;border:3px solid transparent;transition:border-color .2s}
+.pc.on{border-color:var(--tq)}
+.pc img{display:block;width:100%;height:150px;object-fit:cover}
+.pc .in{padding:14px 16px 16px}
+.pc h2{margin:0;font-size:22px;line-height:1.1;color:var(--deep)}.pc .loc{color:var(--tq2);font-weight:700;font-size:13px;margin-top:2px}
+.pc .types{font-size:13.5px;color:var(--mute);margin:8px 0 10px}
+.pc .nums{display:flex;gap:16px;margin-bottom:12px}.pc .nums div{font-size:12px;color:var(--mute);font-weight:700}.pc .nums b{display:block;font-size:20px;color:var(--ink)}
+.pc .nums .g b{color:#17784a}
+.pc .row{display:flex;gap:8px}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;font-weight:800;font-size:15px;text-decoration:none;border:0;cursor:pointer}
+.btn.p{background:var(--deep);color:#fff}.btn.s{background:#e6f1f2;color:var(--deep);flex:0 0 auto;padding:0 14px}
+.btn:focus-visible,.zoom button:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+.foot{position:fixed;right:16px;bottom:12px;color:rgba(255,255,255,.7);font-size:12px;z-index:2}
+@media(max-width:760px){
+ .brand img{height:26px}.brand b{font-size:14px}
+ .panel{left:0;right:0;top:auto;bottom:0;width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 12px 12px;gap:10px}
+ .pc{width:min(300px,82vw);scroll-snap-align:center}.pc img{height:96px}.pc .types{display:none}.pc h2{font-size:19px}
+ .zoom{top:auto;bottom:300px;right:12px}.foot{display:none}
 }
-@media (prefers-reduced-motion:reduce){.card{transition:none}.mk{animation:none}}
+@media (prefers-reduced-motion:reduce){.pin .halo{animation:none}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div class="load" id="load">Mare Centro 3D model yükleniyor…</div>
-<canvas id="c" tabindex="0" aria-label="Mare Centro 3D bina modeli"></canvas>
-
-<div class="top">
-  <div class="brand"><img src="caria.png" alt="Caria Estates International"><div><b>Mare Centro</b><small>Girne · Teslim Temmuz 2029</small></div></div>
-  <div class="stat" id="stat"></div>
-</div>
-
-<div class="rail">
-  <div class="row" id="rowFloor"><span class="lb">Kat</span></div>
-  <div class="row" id="rowType"><span class="lb">Tip</span></div>
-  <div class="row" id="rowView"><span class="lb">Görünüm</span><button class="chip" id="vAv" aria-pressed="true">Müsaitlik</button><button class="chip" id="vReal" aria-pressed="false">Gerçek</button><button class="chip" id="vEnv" aria-pressed="false">Çevre ve deniz</button><button class="chip" id="vSun" aria-pressed="false">☀ Güneş</button></div>
-</div>
-
-<div class="comp" aria-hidden="true"><svg viewBox="0 0 48 48"><g id="needle"><path d="M24 5l6 19h-12z" fill="#E5483B"/><path d="M24 43l6-19h-12z" fill="#00303C"/><text x="24" y="15.5" text-anchor="middle" font-size="7" font-weight="800" fill="#fff" font-family="Manrope">K</text></g></svg></div>
-
-<div class="sunp" id="sunp" role="region" aria-label="Güneş simülasyonu">
-  <div class="r1"><button class="chip" data-d="03-21">21 Mart</button><button class="chip" data-d="06-21">21 Haziran</button><button class="chip" data-d="09-23">23 Eylül</button><button class="chip" data-d="12-21">21 Aralık</button><input type="date" id="sdate" aria-label="Tarih"><button class="xx" id="sx" aria-label="Kapat">×</button></div>
-  <div class="r2"><button class="play" id="splay" aria-label="Günü oynat">▶</button><span class="tm" id="stm">14:00</span><input type="range" id="stime" min="240" max="1260" step="5" value="840" aria-label="Saat"></div>
-  <div class="ro" id="sro"></div>
-</div>
-<aside class="card" id="card" aria-live="polite"></aside>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Kat planı">
-  <div class="mh"><b id="mt">Kat planı</b><button class="x" id="mx" aria-label="Kapat">×</button></div>
-  <div class="mb"><div class="pw"><img id="mimg" alt="Kat planı"><div class="mk" id="mk"></div></div></div>
-</div>
-
-<div class="help" id="help">
-  <div class="hbox">
-    <h3>Binayı keşfedin</h3>
-    <p>Bir daireye dokunun; fiyatı ve bilgileri açılsın.</p>
-    <div class="hg">
-      <div><svg viewBox="0 0 48 48" fill="none" stroke="#3CB8C6" stroke-width="2.4" stroke-linecap="round"><path d="M10 26a14 14 0 0 1 28 0"/><path d="M34 20l4 6 5-5"/><circle cx="24" cy="32" r="4" fill="#3CB8C6"/></svg><b>Etrafında dön</b><span>Tek parmak · sol tık ile sürükle</span></div>
-      <div><svg viewBox="0 0 48 48" fill="none" stroke="#3CB8C6" stroke-width="2.4" stroke-linecap="round"><path d="M24 8v32M8 24h32M24 8l-4 4M24 8l4 4M24 40l-4-4M24 40l4-4M8 24l4-4M8 24l4 4M40 24l-4-4M40 24l-4 4"/></svg><b>Kaydır</b><span>İki parmak · sağ tık ile sürükle</span></div>
-      <div><svg viewBox="0 0 48 48" fill="none" stroke="#3CB8C6" stroke-width="2.4" stroke-linecap="round"><circle cx="21" cy="21" r="11"/><path d="M29 29l10 10M16 21h10M21 16v10"/></svg><b>Yakınlaştır</b><span>İki parmakla sıkıştır · tekerlek</span></div>
-    </div>
-    <button class="btn" id="go">Başla</button>
-  </div>
-</div>
-
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+<svg id="map" role="img" aria-label="Kuzey Kıbrıs proje haritası"></svg>
+<div class="top"><div class="brand"><img src="caria.png" alt="Caria Estates International"><div><b>Projeler</b><small>Kuzey Kıbrıs · 3D satış planları</small></div></div></div>
+<div class="zoom"><button id="zi" aria-label="Yakınlaştır">+</button><button id="zo" aria-label="Uzaklaştır">−</button><button id="zf" aria-label="Tüm ada">⤢</button></div>
+<div class="panel" id="panel"></div>
+<div class="foot">Harita: Natural Earth sınır verisi · konumlar Google Maps koordinatları</div>
+<script>
 {
-const WA = '905391186761';
-const H = 3.5, SL = 0.32;
-const FLN = ['Zemin Kat', '1. Kat', '2. Kat', '3. Kat', '4. Kat', '5. Kat', '6. Kat'];
-const STL = { av: 'Müsait', res: 'Opsiyonlu', sold: 'Satıldı' };
-const COL = { av: 0x45c486, res: 0xe8a33d, sold: 0xa3acaf };
-const gbp = n => '£' + Math.round(n).toLocaleString('de-DE');
-const m2 = v => v.toFixed(2).replace('.', ',') + ' m²';
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-const D = await (await fetch('data.json')).json();
-const SITE_IMG = 'site.jpg';
-const U = {}; D.units.forEach(u => U[u.no] = u);
-Object.entries(D.geo).forEach(([fi, f]) => Object.keys(f.units).forEach(no => U[no].fl = +fi));
-
-// ---------- renderer / scene ----------
-const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xdbe8ea);
-scene.fog = new THREE.Fog(0xdbe8ea, 2600, 9000);
-const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 9000);
-const controls = new OrbitControls(camera, canvas);
-controls.enableDamping = true; controls.dampingFactor = 0.08;
-controls.minDistance = 18; controls.maxDistance = 2600; controls.maxPolarAngle = Math.PI * 0.47;
-controls.autoRotate = true; controls.autoRotateSpeed = 0.6;
-controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
-
-const hemi = new THREE.HemisphereLight(0xf4fbff, 0xb9b09c, 1.25); scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
-sun.position.set(70, 110, 60); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 10, far: 600 });
-sun.shadow.bias = -0.0004; scene.add(sun);
-
-// center
-let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
-Object.values(D.geo).forEach(f => f.foot.forEach(p => p.outer.forEach(([x, y]) => { mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); })));
-const cx = (mnx + mxx) / 2, cz = (mny + mxy) / 2;
-const V = ([x, y]) => new THREE.Vector2(x - cx, -(y - cz));
-function shape(p) {
-  const s = new THREE.Shape(p.outer.map(V));
-  (p.holes || []).forEach(h => s.holes.push(new THREE.Path(h.map(V))));
-  return s;
-}
-function extrude(p, depth, mat) {
-  const g = new THREE.ExtrudeGeometry(shape(p), { depth, bevelEnabled: false });
-  const m = new THREE.Mesh(g, mat); m.rotation.x = -Math.PI / 2; m.castShadow = m.receiveShadow = true; return m;
-}
-
-// facade texture: cream render with bronze-framed windows, one bay per ~3.2 m
-function facadeTex(glass) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
-  x.fillStyle = '#ffffff'; x.fillRect(0, 0, 256, 256);
-  x.fillStyle = 'rgba(0,0,0,.05)'; x.fillRect(0, 226, 256, 30);
-  x.fillStyle = '#6b5a47'; x.fillRect(46, 38, 164, 186);
-  const gr = x.createLinearGradient(0, 40, 0, 220); gr.addColorStop(0, glass[0]); gr.addColorStop(1, glass[1]);
-  x.fillStyle = gr; x.fillRect(52, 44, 152, 174);
-  x.fillStyle = '#6b5a47'; x.fillRect(126, 44, 4, 174);
-  x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.moveTo(60, 210); x.lineTo(110, 50); x.lineTo(124, 50); x.lineTo(74, 210); x.fill();
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 3.2, 1 / (H - SL)); t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4; return t;
-}
-const texU = facadeTex(['#55707a', '#22343b']);
-const CREAM = 0xf3eadb, DECK = 0xe6e0d4;
-const matCommon = new THREE.MeshStandardMaterial({ map: texU, color: 0xe9dfcf, roughness: 0.85 });
-const matSlab = new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.7 });
-const matGlass = new THREE.MeshStandardMaterial({ color: 0xbfe3ea, transparent: true, opacity: 0.38, roughness: 0.1, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
-const matRailTop = new THREE.MeshStandardMaterial({ color: 0x5b4a3a, roughness: 0.5 });
-const matPlant = new THREE.MeshStandardMaterial({ color: 0x5d8a4a, roughness: 0.95 });
-
-const unitMeshes = {}; const pickables = []; const floorGroups = [];
-for (let fi = 0; fi < 7; fi++) {
-  const g = new THREE.Group(); g.userData.fi = fi; floorGroups.push(g); scene.add(g);
-  const f = D.geo[fi], base = fi * H;
-  D.slab[fi].slab.forEach(p => { const m = extrude(p, SL, matSlab); m.position.y = base; g.add(m); });
-  f.common.forEach(p => { const m = extrude(p, H - SL, matCommon); m.position.y = base + SL; g.add(m); });
-  Object.entries(f.units).forEach(([no, p]) => {
-    const u = U[no];
-    const side = new THREE.MeshStandardMaterial({ map: texU, color: COL[u.st], roughness: 0.8, transparent: true, opacity: 1 });
-    const cap = new THREE.MeshStandardMaterial({ color: DECK, roughness: 0.9, transparent: true, opacity: 1 });
-    const m = extrude(p, H - SL - 0.02, [cap, side]); m.position.y = base + SL; m.userData.no = +no; m.userData.side = side; m.userData.cap = cap;
-    g.add(m); unitMeshes[no] = [m]; pickables.push(m);
-  });
-  // balconies (small ones as cantilevered slabs with glass)
-  (D.bal[fi] || []).forEach(b => {
-    if (b.a > 20) return;
-    const dep = 2.05, w = Math.min(6, Math.max(2.4, b.a / dep));
-    const nx = b.nx, nz = b.ny;
-    const px = b.qx - cx + nx * dep / 2, pz = b.qy - cz + nz * dep / 2;
-    const sx = nx ? dep : w, sz = nx ? w : dep;
-    const mat = new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.7, transparent: true });
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.28, sz), mat);
-    slab.position.set(px, base + 0.14, pz); slab.castShadow = slab.receiveShadow = true; slab.userData.no = b.unit; slab.userData.bal = true;
-    g.add(slab); pickables.push(slab); (unitMeshes[b.unit] ||= []).push(slab);
-    const glass = new THREE.Mesh(new THREE.BoxGeometry(sx, 1.0, sz), matGlass);
-    glass.position.set(px, base + 0.28 + 0.5, pz); g.add(glass);
-  });
-  // terrace railings & planters
-  D.slab[fi].rail.forEach(line => {
-    for (let i = 0; i < line.length - 1; i++) {
-      const a = new THREE.Vector3(line[i][0] - cx, 0, line[i][1] - cz), b = new THREE.Vector3(line[i + 1][0] - cx, 0, line[i + 1][1] - cz);
-      const len = a.distanceTo(b); if (len < 0.2) continue;
-      const mid = a.clone().add(b).multiplyScalar(0.5), ang = Math.atan2(b.z - a.z, b.x - a.x);
-      const y0 = (fi + 1) * H;
-      const gl = new THREE.Mesh(new THREE.BoxGeometry(len, 1.05, 0.04), matGlass); gl.position.set(mid.x, y0 + 0.52, mid.z); gl.rotation.y = -ang; g.add(gl);
-      const tp = new THREE.Mesh(new THREE.BoxGeometry(len, 0.06, 0.08), matRailTop); tp.position.set(mid.x, y0 + 1.07, mid.z); tp.rotation.y = -ang; g.add(tp);
-      if (fi < 6 && len > 3) {
-        const pl = new THREE.Mesh(new THREE.BoxGeometry(len * 0.8, 0.5, 0.6), matPlant); pl.position.set(mid.x, y0 + 0.25, mid.z); pl.rotation.y = -ang;
-        pl.translateZ(-0.5); pl.castShadow = true; g.add(pl);
-      }
-    }
-  });
-}
-// roof slab
-{ const g = floorGroups[6]; D.slab[6].slab.forEach(p => { const m = extrude(p, 0.45, matSlab); m.position.y = 7 * H; g.add(m); }); }
-
-// ---------- site (from the ground-floor / site plan) ----------
-const SITE = D.site;
-const ground = new THREE.Mesh(new THREE.CircleGeometry(6000, 64), new THREE.MeshStandardMaterial({ color: 0xd6d0be, roughness: 1 }));
-ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; ground.receiveShadow = true; scene.add(ground);
-{
-  const [X0, Y0, X1, Y1] = SITE.ext;
-  const tex = new THREE.TextureLoader().load(SITE_IMG); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const pl = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, Y1 - Y0), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
-  pl.rotation.x = -Math.PI / 2; pl.position.set((X0 + X1) / 2 - cx, 0, (Y0 + Y1) / 2 - cz); pl.receiveShadow = true; scene.add(pl);
-}
-// garden wall (h 1.20 m) along the parcel, open at site exit (west) and entrance / road side (east)
-const matWall = new THREE.MeshStandardMaterial({ color: 0xe9e1d1, roughness: 0.9 });
-{
-  const pc = SITE.parcel;
-  for (let i = 0; i < pc.length; i++) {
-    const a = pc[i], b = pc[(i + 1) % pc.length];
-    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-    if (Math.abs(a[0] - b[0]) < 0.5 && a[0] > 95) continue;               // road frontage
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.3) continue;
-    const segs = (a[0] < -10 && b[0] < -10) ? [[0, len]] : [[0, len]];
-    segs.forEach(([s0, s1]) => {
-      const w = new THREE.Mesh(new THREE.BoxGeometry(s1 - s0, 1.2, 0.2), matWall);
-      w.position.set(mx - cx, 0.6, my - cz); w.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]);
-      w.castShadow = w.receiveShadow = true;
-      if (a[0] < -10 && b[0] < -10 && my > 18 && my < 30) return;          // site exit
-      scene.add(w);
-    });
-  }
-}
-// parked cars on the plan's parking bays
-{
-  const carCols = [0xf2f2f2, 0x2b2f33, 0x9aa3a8, 0x7d1f1f, 0x1f3e66, 0xd8d2c4, 0x55585c];
-  const body = new THREE.BoxGeometry(4.4, 1.0, 1.8), top = new THREE.BoxGeometry(2.4, 0.6, 1.6);
-  SITE.park.forEach(([x, y], i) => {
-    if ((i * 7) % 10 > 5) return;
-    const c = new THREE.Group();
-    const m = new THREE.MeshStandardMaterial({ color: carCols[i % carCols.length], roughness: 0.35, metalness: 0.3 });
-    const b = new THREE.Mesh(body, m); b.position.y = 0.7; b.castShadow = true;
-    const t = new THREE.Mesh(top, new THREE.MeshStandardMaterial({ color: 0x2a3a42, roughness: 0.2 })); t.position.set(-0.2, 1.45, 0);
-    c.add(b, t); c.position.set(x - cx, 0, y - cz + (x < 0 ? 0 : -0.6));
-    if (x >= 0) c.rotation.y = Math.PI / 2; else c.position.x += 0.4;
-    scene.add(c);
-  });
-}
-// ---------- real surroundings from coordinates ----------
-const SITE_LL = [35.3336267, 33.3348396];
-const N = new THREE.Vector3(0.94, 0, -0.34).normalize(), E = new THREE.Vector3(-N.z, 0, N.x);   // plan compass: north ≈ +x
-let pcx = 0, pcz = 0; SITE.parcel.forEach(([x, y]) => { pcx += x; pcz += y; }); pcx = pcx / SITE.parcel.length - cx; pcz = pcz / SITE.parcel.length - cz;
-const KLAT = 110570, KLNG = Math.cos(SITE_LL[0] * Math.PI / 180) * 111320;
-function ll(lat, lng, y = 0) {
-  const e = (lng - SITE_LL[1]) * KLNG, n = (lat - SITE_LL[0]) * KLAT;
-  return new THREE.Vector3(pcx + E.x * e + N.x * n, y, pcz + E.z * e + N.z * n);
-}
-const distTxt = (lat, lng) => { const e = (lng - SITE_LL[1]) * KLNG, n = (lat - SITE_LL[0]) * KLAT, d = Math.hypot(e, n);
-  return d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'; };
-// sea (coastline traced from seafront landmarks; approximate)
-const COAST = [[35.3405, 33.29], [35.34, 33.302], [35.3407, 33.31], [35.341, 33.3147], [35.3413, 33.3153], [35.342, 33.3163], [35.3421, 33.3195], [35.3419, 33.3222], [35.3412, 33.3234], [35.341, 33.326], [35.3408, 33.3285], [35.3422, 33.33], [35.3418, 33.3315], [35.3404, 33.3328], [35.339, 33.335], [35.3375, 33.3385], [35.3365, 33.341], [35.3358, 33.3429], [35.3345, 33.347], [35.333, 33.352], [35.33, 33.3545], [35.3305, 33.357], [35.3328, 33.3646], [35.333, 33.38]];
-{
-  const ring = [[35.3405, 33.25], ...COAST, [35.3330, 33.42], [35.40, 33.42], [35.40, 33.25]];
-  const sh = new THREE.Shape(ring.map(([a, b]) => { const v = ll(a, b); return new THREE.Vector2(v.x, -v.z); }));
-  const sea = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color: 0x3f9fb3, roughness: 0.18, metalness: 0.15 }));
-  sea.rotation.x = -Math.PI / 2; sea.position.y = 0.6; scene.add(sea);
-}
-// nearest coast point from the building
-const bldC = new THREE.Vector3(pcx, 0, pcz);
-let seaPt = null, seaD = 1e9;
-{
-  const P = COAST.map(([a, b]) => ll(a, b));
-  for (let i = 0; i < P.length - 1; i++) {
-    const a = P[i], b = P[i + 1], d = b.clone().sub(a), t = Math.max(0, Math.min(1, bldC.clone().sub(a).dot(d) / d.lengthSq()));
-    const q = a.clone().add(d.multiplyScalar(t)), dd = q.distanceTo(bldC); if (dd < seaD) { seaD = dd; seaPt = q; }
-  }
-  const g = new THREE.BufferGeometry().setFromPoints([bldC.clone().setY(3), seaPt.clone().setY(3)]);
-  const line = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0x00303c, dashSize: 10, gapSize: 7 })); line.computeLineDistances(); scene.add(line);
-}
-// landmarks (simple massing at their real coordinates)
-const LMC = { c: '#A8814C', h: '#7a8fa0', m: '#d9534f', u: '#3b6fb6', s: '#5E8A4F', p: '#1C93A2' };
-const LM = [
-  ['Grand Pasha Hotel & Casino', 'c', 35.3340346, 33.3325687, 30, 34, 24], ['Vuni Palace Hotel', 'h', 35.3358457, 33.3377294, 18, 30, 20],
-  ['Grand Opera Hotel & Casino', 'c', 35.3339262, 33.3294674, 28, 30, 22], ["Lord's Palace Hotel & Casino", 'c', 35.3388694, 33.3323211, 32, 60, 28],
-  ['Merit Liman Hotel & Casino', 'c', 35.342177, 33.3182321, 20, 40, 22], ['Savoy Ottoman Palace & Casino', 'c', 35.3392839, 33.3156809, 30, 50, 30],
-  ['Rocks Hotel & Casino', 'c', 35.3406152, 33.3146986, 22, 40, 20], ['Cratos Premium Hotel & Casino', 'c', 35.3319324, 33.3645774, 30, 90, 40],
-  ['The Colony Hotel', 'h', 35.3385047, 33.3200187, 20, 30, 22], ['Dome Hotel', 'h', 35.3416833, 33.3163511, 18, 40, 22],
-  ['Girne Üniversitesi Hastanesi', 'm', 35.3354341, 33.3404845, 22, 36, 26], ['Özel Girne Hastanesi', 'm', 35.333704, 33.3271593, 15, 26, 18],
-  ['Dr. Akçiçek Devlet Hastanesi', 'm', 35.3377369, 33.3255532, 15, 50, 30], ['Kamiloğlu Hastanesi', 'm', 35.336643, 33.31032, 15, 24, 18],
-  ['Girne Üniversitesi', 'u', 35.3340, 33.3418, 18, 50, 34], ['Final Üniversitesi', 'u', 35.3300769, 33.3614128, 18, 60, 40],
-  ['Lemar & Molto Market', 's', 35.332378, 33.333695, 8, 40, 30], ['Metropol Market', 's', 35.3332382, 33.3409, 8, 44, 30],
-  ['Girne Kalesi', 'p', 35.3415522, 33.3219631, 14, 70, 60], ['Girne Antik Liman', 'p', 35.3421, 33.3196, 0, 0, 0],
-  ['Girne Turizm Limanı', 'p', 35.3416709, 33.3308143, 0, 0, 0]
+const PATHS = {"Cyprus": "M1291.9 773.9L1291.9 770.6L1288.9 770.6L1283.0 770.6L1283.0 765.5L1280.1 763.8L1274.2 762.1L1277.1 760.4L1280.1 760.4L1286.0 762.1L1288.9 765.5L1291.9 765.5L1297.7 765.5L1300.7 767.2L1303.6 772.3L1300.7 772.3L1297.7 772.3L1294.8 773.9L1291.9 773.9ZM1259.5 748.6L1259.5 746.9L1256.6 745.2L1259.5 740.2L1259.5 736.8L1262.4 735.1L1268.3 735.1L1268.3 745.2L1262.4 746.9L1259.5 748.6ZM1227.1 762.1L1227.1 777.3L1209.5 784.1L1188.9 806.0L1183.0 817.8L1177.1 834.7L1171.2 851.6L1171.2 870.2L1171.2 888.8L1171.2 897.2L1162.4 900.6L1156.5 904.0L1153.6 922.5L1147.7 927.6L1135.9 932.7L1109.5 932.7L1097.7 934.4L1091.8 942.8L1083.0 954.6L1074.2 964.8L1062.4 969.8L1035.9 974.9L1012.4 986.7L991.8 991.8L980.0 976.6L980.0 1005.3L956.5 1018.8L894.7 1032.3L883.0 1037.4L877.1 1042.4L865.3 1049.2L853.5 1052.6L794.7 1044.1L735.9 1052.6L724.1 1055.9L712.3 1062.7L674.1 1098.1L665.3 1115.0L647.6 1115.0L630.0 1118.4L624.1 1125.2L618.2 1121.8L615.3 1106.6L627.0 1098.1L630.0 1103.2L644.7 1103.2L644.7 1076.2L615.3 1072.8L606.4 1083.0L600.5 1093.1L597.6 1088.0L585.8 1083.0L582.9 1089.7L559.4 1083.0L544.7 1071.1L538.8 1062.7L538.8 1049.2L532.9 1050.9L527.0 1050.9L524.1 1050.9L518.2 1050.9L515.2 1049.2L512.3 1054.2L509.3 1059.3L506.4 1062.7L494.6 1064.4L488.8 1079.6L474.0 1076.2L462.3 1074.5L456.4 1081.3L459.3 1096.5L447.6 1099.8L415.2 1104.9L379.9 1098.1L347.6 1083.0L306.4 1057.6L291.7 1050.9L274.0 1045.8L238.7 1042.4L224.0 1037.4L212.2 1028.9L179.9 1001.9L174.0 996.8L168.1 968.1L165.2 963.1L165.2 952.9L147.5 900.6L138.7 893.8L121.0 882.0L112.2 873.6L106.3 863.4L100.4 851.6L100.4 838.1L106.3 826.3L91.6 799.3L88.7 789.1L88.7 767.2L85.7 748.6L68.1 718.2L62.2 703.0L59.3 677.7L62.2 659.1L71.0 652.4L88.7 664.2L112.2 691.2L124.0 701.3L141.6 708.1L174.0 706.4L203.4 691.2L229.9 667.6L247.5 640.5L259.3 610.1L268.1 593.3L279.9 583.1L282.8 578.1L285.8 574.7L288.7 571.3L294.6 573.0L300.5 578.1L306.4 579.8L315.2 578.1L321.1 588.2L332.8 596.6L344.6 598.3L353.4 596.6L365.2 588.2L371.1 576.4L377.0 562.9L400.5 566.2L406.4 593.3L412.3 606.8L418.2 616.9L432.9 623.7L453.5 630.4L471.1 638.9L485.8 647.3L494.6 655.7L497.6 669.3L497.6 679.4L503.5 687.8L512.3 691.2L518.2 691.2L538.8 684.4L550.5 677.7L553.5 672.6L559.4 662.5L565.2 659.1L571.1 662.5L577.0 669.3L588.8 677.7L600.5 677.7L612.3 670.9L627.0 655.7L641.7 640.5L656.4 633.8L674.1 622.0L682.9 613.5L691.7 611.8L712.3 615.2L732.9 618.6L753.5 618.6L765.3 613.5L771.2 610.1L777.0 601.7L794.7 586.5L809.4 586.5L818.2 591.6L830.0 596.6L841.8 596.6L847.7 600.0L859.4 613.5L868.2 623.7L880.0 632.1L900.6 637.2L906.5 633.8L909.4 628.7L912.4 620.3L921.2 613.5L938.8 595.0L944.7 593.3L959.4 595.0L980.0 591.6L994.7 589.9L997.7 593.3L997.7 605.1L1000.6 620.3L1006.5 627.0L1015.3 637.2L1027.1 649.0L1030.0 655.7L1030.0 672.6L1030.0 689.5L1030.0 708.1L1024.2 731.7L1018.3 748.6L1021.2 762.1L1030.0 772.3L1038.9 772.3L1050.6 768.9L1056.5 752.0L1059.5 723.3L1065.3 719.9L1071.2 713.2L1077.1 706.4L1085.9 713.2L1085.9 736.8L1088.9 750.3L1100.6 755.4L1115.4 748.6L1121.2 735.1L1127.1 730.0L1135.9 731.7L1147.7 738.5L1153.6 736.8L1159.5 733.4L1168.3 736.8L1177.1 740.2L1194.8 750.3L1203.6 752.0L1212.4 752.0L1227.1 762.1ZM1388.9 689.5L1397.8 692.9L1406.6 696.3L1415.4 699.6L1427.2 699.6L1438.9 692.9L1453.7 692.9L1462.5 698.0L1471.3 703.0L1480.1 701.3L1486.0 698.0L1489.0 692.9L1500.7 703.0L1512.5 716.5L1521.3 743.5L1530.1 762.1L1541.9 777.3L1550.7 784.1L1541.9 785.8L1518.4 784.1L1497.8 777.3L1489.0 767.2L1480.1 762.1L1436.0 768.9L1397.8 779.0L1388.9 784.1L1383.0 792.5L1359.5 787.5L1344.8 790.8L1338.9 785.8L1347.7 777.3L1356.6 775.6L1356.6 758.7L1341.9 757.1L1330.1 748.6L1333.0 726.7L1327.2 719.9L1306.6 711.5L1312.4 699.6L1318.3 694.6L1330.1 689.5L1336.0 692.9L1341.9 699.6L1353.6 696.3L1362.5 689.5L1368.3 682.8L1374.2 677.7L1388.9 689.5Z", "N. Cyprus": "M1394.8 681.1L1394.8 679.4L1400.7 677.7L1406.6 669.3L1400.7 659.1L1394.8 659.1L1394.8 654.1L1391.9 650.7L1388.9 640.5L1383.0 638.9L1380.1 630.4L1368.3 630.4L1365.4 649.0L1365.4 664.2L1371.3 672.6L1365.4 677.7L1362.5 682.8L1350.7 691.2L1341.9 692.9L1336.0 686.1L1327.2 682.8L1306.6 698.0L1303.6 709.8L1297.7 711.5L1288.9 709.8L1280.1 718.2L1259.5 703.0L1241.8 718.2L1233.0 719.9L1236.0 709.8L1241.8 687.8L1238.9 682.8L1230.1 682.8L1221.3 691.2L1209.5 694.6L1203.6 703.0L1206.5 713.2L1209.5 716.5L1200.7 719.9L1188.9 718.2L1186.0 719.9L1174.2 719.9L1156.5 703.0L1144.8 708.1L1135.9 716.5L1127.1 714.8L1115.4 706.4L1112.4 691.2L1106.5 682.8L1100.6 677.7L1094.8 677.7L1091.8 682.8L1091.8 692.9L1085.9 694.6L1077.1 689.5L1068.3 689.5L1062.4 689.5L1056.5 692.9L1050.6 711.5L1047.7 718.2L1044.7 731.7L1044.7 741.9L1044.7 746.9L1035.9 745.2L1033.0 735.1L1038.9 711.5L1044.7 692.9L1044.7 672.6L1044.7 655.7L1038.9 645.6L1021.2 618.6L1012.4 601.7L1003.6 581.4L1000.6 567.9L997.7 556.1L991.8 551.0L980.0 552.7L971.2 561.2L965.3 571.3L959.4 576.4L935.9 583.1L921.2 583.1L912.4 588.2L897.7 586.5L874.1 581.4L850.6 578.1L835.9 571.3L809.4 559.5L782.9 564.6L771.2 569.6L750.6 589.9L741.7 591.6L732.9 579.8L718.2 584.8L700.6 595.0L680.0 600.0L665.3 608.5L644.7 618.6L630.0 637.2L609.4 647.3L600.5 649.0L591.7 650.7L582.9 649.0L562.3 647.3L553.5 649.0L547.6 652.4L538.8 662.5L535.8 670.9L521.1 669.3L515.2 649.0L500.5 633.8L485.8 623.7L456.4 616.9L444.6 611.8L432.9 606.8L424.0 596.6L418.2 586.5L418.2 574.7L418.2 567.9L444.6 571.3L471.1 579.8L491.7 593.3L512.3 601.7L544.7 593.3L565.2 574.7L582.9 549.4L594.7 517.3L600.5 480.1L600.5 412.6L597.6 383.9L588.8 351.8L609.4 355.2L641.7 375.4L659.4 380.5L709.4 390.6L768.2 387.3L868.2 400.8L883.0 407.5L1003.6 421.0L1191.8 390.6L1259.5 351.8L1294.8 333.2L1336.0 340.0L1380.1 326.5L1500.7 279.2L1533.1 255.5L1577.2 238.7L1618.4 196.4L1641.9 191.4L1689.0 177.9L1733.1 164.4L1765.5 142.4L1915.5 71.5L1944.9 59.7L1953.7 58.0L1950.8 61.4L1947.9 64.7L1944.9 68.1L1944.9 71.5L1942.0 100.2L1939.0 107.0L1933.2 108.6L1912.6 112.0L1909.6 115.4L1830.2 166.1L1759.6 228.5L1583.1 334.9L1559.6 355.2L1541.9 380.5L1527.2 412.6L1518.4 426.1L1506.6 434.5L1486.0 436.2L1465.4 431.2L1447.8 429.5L1430.1 437.9L1409.5 471.7L1397.8 490.3L1394.8 507.1L1388.9 584.8L1400.7 593.3L1433.1 627.0L1438.9 637.2L1444.8 650.7L1453.7 662.5L1480.1 686.1L1477.2 689.5L1441.9 681.1L1421.3 689.5L1409.5 687.8L1400.7 684.4L1394.8 681.1ZM359.3 562.9L359.3 566.2L356.4 576.4L347.6 584.8L338.7 586.5L329.9 576.4L327.0 571.3L341.7 564.6L359.3 562.9Z", "Cyprus U.N. Buffer Zone": "M1394.8 681.1L1400.7 684.4L1409.5 687.8L1421.3 689.5L1441.9 681.1L1477.2 689.5L1480.1 686.1L1489.0 692.9L1486.0 698.0L1480.1 701.3L1471.3 703.0L1462.5 698.0L1453.7 692.9L1438.9 692.9L1427.2 699.6L1415.4 699.6L1406.6 696.3L1397.8 692.9L1388.9 689.5L1394.8 681.1ZM1209.5 716.5L1212.4 719.9L1227.1 728.4L1230.1 735.1L1224.2 741.9L1224.2 746.9L1238.9 752.0L1236.0 763.8L1227.1 762.1L1212.4 752.0L1203.6 752.0L1194.8 750.3L1177.1 740.2L1168.3 736.8L1159.5 733.4L1153.6 736.8L1147.7 738.5L1135.9 731.7L1127.1 730.0L1121.2 735.1L1115.4 748.6L1100.6 755.4L1088.9 750.3L1085.9 736.8L1085.9 713.2L1077.1 706.4L1071.2 713.2L1065.3 719.9L1059.5 723.3L1056.5 752.0L1050.6 768.9L1038.9 772.3L1030.0 772.3L1021.2 762.1L1018.3 748.6L1024.2 731.7L1030.0 708.1L1030.0 689.5L1030.0 672.6L1030.0 655.7L1027.1 649.0L1015.3 637.2L1006.5 627.0L1000.6 620.3L997.7 605.1L997.7 593.3L994.7 589.9L980.0 591.6L959.4 595.0L944.7 593.3L938.8 595.0L921.2 613.5L912.4 620.3L909.4 628.7L906.5 633.8L900.6 637.2L880.0 632.1L868.2 623.7L859.4 613.5L847.7 600.0L841.8 596.6L830.0 596.6L818.2 591.6L809.4 586.5L794.7 586.5L777.0 601.7L771.2 610.1L765.3 613.5L753.5 618.6L732.9 618.6L712.3 615.2L691.7 611.8L682.9 613.5L674.1 622.0L656.4 633.8L641.7 640.5L627.0 655.7L612.3 670.9L600.5 677.7L588.8 677.7L577.0 669.3L571.1 662.5L565.2 659.1L559.4 662.5L553.5 672.6L550.5 677.7L538.8 684.4L518.2 691.2L512.3 691.2L503.5 687.8L497.6 679.4L497.6 669.3L494.6 655.7L485.8 647.3L471.1 638.9L453.5 630.4L432.9 623.7L418.2 616.9L412.3 606.8L406.4 593.3L400.5 566.2L418.2 567.9L418.2 574.7L418.2 586.5L424.0 596.6L432.9 606.8L444.6 611.8L456.4 616.9L485.8 623.7L500.5 633.8L515.2 649.0L521.1 669.3L535.8 670.9L538.8 662.5L547.6 652.4L553.5 649.0L562.3 647.3L582.9 649.0L591.7 650.7L600.5 649.0L609.4 647.3L630.0 637.2L644.7 618.6L665.3 608.5L680.0 600.0L700.6 595.0L718.2 584.8L732.9 579.8L741.7 591.6L750.6 589.9L771.2 569.6L782.9 564.6L809.4 559.5L835.9 571.3L850.6 578.1L874.1 581.4L897.7 586.5L912.4 588.2L921.2 583.1L935.9 583.1L959.4 576.4L965.3 571.3L971.2 561.2L980.0 552.7L991.8 551.0L997.7 556.1L1000.6 567.9L1003.6 581.4L1012.4 601.7L1021.2 618.6L1038.9 645.6L1044.7 655.7L1044.7 672.6L1044.7 692.9L1038.9 711.5L1033.0 735.1L1035.9 745.2L1044.7 746.9L1044.7 741.9L1044.7 731.7L1047.7 718.2L1050.6 711.5L1056.5 692.9L1062.4 689.5L1068.3 689.5L1077.1 689.5L1085.9 694.6L1091.8 692.9L1091.8 682.8L1094.8 677.7L1100.6 677.7L1106.5 682.8L1112.4 691.2L1115.4 706.4L1127.1 714.8L1135.9 716.5L1144.8 708.1L1156.5 703.0L1174.2 719.9L1186.0 719.9L1188.9 718.2L1200.7 719.9L1209.5 716.5ZM359.3 562.9L368.1 561.2L377.0 562.9L371.1 576.4L365.2 588.2L353.4 596.6L344.6 598.3L332.8 596.6L321.1 588.2L315.2 578.1L327.0 571.3L329.9 576.4L338.7 586.5L347.6 584.8L356.4 576.4L359.3 566.2L359.3 562.9Z"};
+const C = Math.cos(35.2 * Math.PI / 180), X = lo => (lo - 32.2) * C * 1000, Y = la => (35.75 - la) * 1000;
+const PROJ = [
+  { id: 'mc', name: 'Mare Centro', loc: 'Girne merkez · denize ~550 m', lat: 35.3336267, lng: 33.3348396, href: 'mare-centro.html', data: 'data.json', img: 'mc_cover.jpg',
+    types: '1+1, 2+1, 3+1 daireler · 102 daire · Teslim Temmuz 2029', pay: '%15 peşinat' },
+  { id: 'vm', name: 'Verde Mare', loc: 'Tatlısu · kuzey sahili', lat: 35.41133, lng: 33.78253, href: 'vm/index.html', data: 'vm/data.json', img: 'vm/g3.jpg',
+    types: '1+1 Mulberry, 2+1 Laurel, 3+1 Carob, 4+1 Almond / Almond Plus villalar · 343 ünite', pay: '%35 peşinat' }
 ];
-const lmLabels = [], lmGroup = new THREE.Group(); scene.add(lmGroup);
-LM.forEach(([name, k, lat, lng, h, w, d]) => {
-  const p = ll(lat, lng);
-  if (h > 0) {
-    const col = new THREE.Color(LMC[k]);
-    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: new THREE.Color(0xf1ece2).lerp(col, 0.35), roughness: 0.8 }));
-    body.position.set(p.x, h / 2, p.z); body.rotation.y = -Math.atan2(N.z, N.x); lmGroup.add(body);
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 1.2, d + 0.6), new THREE.MeshStandardMaterial({ color: col }));
-    cap.position.set(p.x, h + 0.6, p.z); cap.rotation.y = body.rotation.y; lmGroup.add(cap);
-  } else {
-    const pin = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 14, 16), new THREE.MeshStandardMaterial({ color: LMC[k] }));
-    pin.position.set(p.x, 7, p.z); lmGroup.add(pin);
-  }
-  const el = document.createElement('div'); el.className = 'lm';
-  el.innerHTML = `<i style="background:${LMC[k]}"></i>${esc(name)} <em>${distTxt(lat, lng)}</em>`;
-  document.body.appendChild(el); lmLabels.push({ el, v: new THREE.Vector3(p.x, Math.max(h, 14) + 6, p.z), far: true });
+const CITIES = [['Girne', 35.3364, 33.3182, 1], ['Lefkoşa', 35.1856, 33.3823, 1], ['Gazimağusa', 35.1250, 33.9417, 1], ['İskele', 35.2870, 33.8920, 0], ['Güzelyurt', 35.1983, 32.9933, 0],
+  ['Lefke', 35.1100, 32.8500, 0], ['Lapta', 35.3360, 33.1630, 0], ['Esentepe', 35.3520, 33.5850, 0], ['Tatlısu', 35.3937, 33.7600, 0], ['Dipkarpaz', 35.6000, 34.3800, 0], ['Bafra', 35.4170, 34.0830, 0]];
+const svg = document.getElementById('map'), NS = 'http://www.w3.org/2000/svg';
+const el = (t, a, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const defs = el('defs', {}); const gr = el('radialGradient', { id: 'sea', cx: '50%', cy: '40%', r: '75%' }, defs);
+el('stop', { offset: '0', 'stop-color': '#1c7f8f' }, gr); el('stop', { offset: '1', 'stop-color': '#0b3a48' }, gr);
+el('rect', { x: -3000, y: -3000, width: 8000, height: 8000, fill: 'url(#sea)' });
+el('text', { x: 820, y: 180, class: 'seaT' }).textContent = 'AKDENİZ';
+el('path', { d: PATHS['Cyprus'], class: 'south' }); el('path', { d: PATHS['Cyprus U.N. Buffer Zone'], class: 'buffer' }); el('path', { d: PATHS['N. Cyprus'], class: 'land' });
+const ap = el('g', { class: 'city' }); el('path', { d: `M${X(33.4961) - 9} ${Y(35.1547)}h18M${X(33.4961)} ${Y(35.1547) - 9}v18`, stroke: '#1C93A2', 'stroke-width': 4, 'stroke-linecap': 'round' }, ap);
+el('text', { x: X(33.4961), y: Y(35.1547), dx: '0.8em', dy: '1.3em' }, ap).textContent = 'Ercan Havalimanı';
+CITIES.forEach(([n, la, lo, big]) => { const g = el('g', { class: 'city' + (big ? ' big' : '') }); el('circle', { cx: X(lo), cy: Y(la), r: big ? 5 : 3.5, 'data-r': big ? 5 : 3.5, fill: '#00303C' }, g);
+  el('text', { x: X(lo), y: Y(la), dx: '0.6em', dy: (n === 'Girne' || n === 'Lapta' || n === 'Tatlısu') ? '1.3em' : '-0.5em' }, g).textContent = n; });
+const pins = {};
+PROJ.forEach(p => {
+  const g = el('g', { class: 'pin', tabindex: 0, role: 'button', 'aria-label': p.name }); g.dataset.x = X(p.lng); g.dataset.y = Y(p.lat);
+  el('circle', { r: 20, class: 'halo' }, g);
+  el('path', { d: 'M0 0C-10-14-14-20-14-27a14 14 0 1 1 28 0c0 7-4 13-14 27z', fill: '#00303C', stroke: '#fff', 'stroke-width': 2.5 }, g);
+  el('circle', { cy: -27, r: 5.5, fill: '#3CB8C6' }, g);
+  el('text', { x: 18, y: -24 }, g).textContent = p.name;
+  g.addEventListener('click', e => { e.stopPropagation(); select(p.id, true); });
+  g.addEventListener('keydown', e => { if (e.key === 'Enter') select(p.id, true); });
+  pins[p.id] = g;
 });
-{
-  const el = document.createElement('div'); el.className = 'lm big'; el.innerHTML = 'Mare Centro';
-  document.body.appendChild(el); lmLabels.push({ el, v: new THREE.Vector3(pcx, 34, pcz), far: true });
-  const sl = document.createElement('div'); sl.className = 'lm seaL'; sl.innerHTML = `Denize <em>~${Math.round(seaD / 10) * 10} m</em>`;
-  document.body.appendChild(sl); lmLabels.push({ el: sl, v: bldC.clone().lerp(seaPt, 0.5).setY(8), far: true, always: true });
-  const ak = document.createElement('div'); ak.className = 'lm seaL'; ak.innerHTML = 'AKDENİZ';
-  document.body.appendChild(ak); lmLabels.push({ el: ak, v: ll(35.352, 33.333, 2), far: true });
-}
-// trees in the planted courtyard and along the north boundary
-const trunk = new THREE.MeshStandardMaterial({ color: 0x7a5c41 }), leaf = new THREE.MeshStandardMaterial({ color: 0x6f9a55, roughness: 0.9 });
-function tree(x, z, s = 1) {
-  const t = new THREE.Group();
-  const a = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * s, 0.2 * s, 2.2 * s), trunk); a.position.y = 1.1 * s;
-  const b = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 * s, 0), leaf); b.position.y = 3 * s; b.castShadow = true;
-  t.add(a, b); t.position.set(x - cx, 0, z - cz); scene.add(t);
-}
-[[30, 7], [38, 6.5], [46, 6.8], [54, 7], [62, 7.2], [69, 8], [70, 16], [70, 24], [30, 15], [44, 18], [58, 14]].forEach(([x, y], i) => tree(x, y, 0.9 + (i % 3) * 0.15));
-[[-14, 10], [-14, 40], [-14, 60], [104 - 3.5, 20], [100 - 3.5, 62]].forEach(([x, y]) => tree(x, y, 1.1));
-
-// ---------- UI state ----------
-let selFloor = -1, selType = 'all', onlyAv = false, selNo = null, real = false;
-const stat = document.getElementById('stat');
-const cnt = s => D.units.filter(u => u.st === s).length;
-stat.innerHTML = `<span><i class="dot" style="background:#45c486"></i>Müsait ${cnt('av')}</span><span><i class="dot" style="background:#e8a33d"></i>Opsiyonlu ${cnt('res')}</span><span><i class="dot" style="background:#a3acaf"></i>Satıldı ${cnt('sold')}</span>`;
-
-const rowF = document.getElementById('rowFloor'), rowT = document.getElementById('rowType');
-[['Tümü', -1], ['Z', 0], ['1', 1], ['2', 2], ['3', 3], ['4', 4], ['5', 5], ['6', 6]].forEach(([t, v]) => {
-  const b = document.createElement('button'); b.className = 'chip'; b.textContent = t; b.dataset.v = v;
-  b.setAttribute('aria-pressed', v === -1); b.title = v < 0 ? 'Tüm katlar' : FLN[v];
-  b.onclick = () => { selFloor = +v; [...rowF.querySelectorAll('.chip')].forEach(c => c.setAttribute('aria-pressed', c === b)); apply(true); };
-  rowF.appendChild(b);
+// ---------- view box pan / zoom ----------
+let vb = [80, 120, 1880, 1000];
+const setVB = () => { svg.setAttribute('viewBox', vb.map(v => v.toFixed(1)).join(' ')); const k = vb[2] / innerWidth; svg.style.setProperty('--k', k.toFixed(3)); svg.classList.toggle('far', k > 1.15);
+  Object.values(pins).forEach(g => g.setAttribute('transform', `translate(${g.dataset.x},${g.dataset.y}) scale(${k.toFixed(3)})`));
+  document.querySelectorAll('.city circle').forEach(c => c.setAttribute('r', (c.dataset.r * k).toFixed(2))); };
+function fit() { const W = innerWidth, H = innerHeight, mob = W < 760; const bx = [X(32.7), Y(35.72), X(34.62) - X(32.7), Y(35.0) - Y(35.72)];
+  const padB = mob ? 300 : 0, padL = mob ? 0 : 380; const s = Math.max(bx[2] / (W - padL - 40), bx[3] / (H - padB - 110));
+  vb = [bx[0] - (padL + 20) * s, bx[1] - 90 * s, W * s, H * s]; setVB(); }
+fit(); addEventListener('resize', fit);
+const toSvg = (cx, cy) => [vb[0] + cx / innerWidth * vb[2], vb[1] + cy / innerHeight * vb[3]];
+function zoomAt(f, cx = innerWidth / 2, cy = innerHeight / 2) { const [sx, sy] = toSvg(cx, cy); vb = [sx - (sx - vb[0]) * f, sy - (sy - vb[1]) * f, vb[2] * f, vb[3] * f]; setVB(); }
+svg.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: false });
+const ptrs = new Map(); let pinch = null;
+svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); });
+svg.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return; const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 1) { vb[0] -= (e.clientX - prev[0]) / innerWidth * vb[2]; vb[1] -= (e.clientY - prev[1]) / innerHeight * vb[3]; setVB(); }
+  else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) zoomAt(pinch / d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d; }
 });
-[['Tümü', 'all'], ['1+1', '1+1'], ['2+1', '2+1'], ['3+1', '3+1'], ['Sadece müsait', 'av']].forEach(([t, v]) => {
-  const b = document.createElement('button'); b.className = 'chip'; b.textContent = t; b.setAttribute('aria-pressed', v === 'all');
-  b.onclick = () => {
-    if (v === 'av') { onlyAv = !onlyAv; b.setAttribute('aria-pressed', onlyAv); }
-    else { selType = v; [...rowT.querySelectorAll('.chip')].forEach(c => { if (c.textContent !== 'Sadece müsait') c.setAttribute('aria-pressed', c === b); }); }
-    apply(false);
-  };
-  rowT.appendChild(b);
+const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; };
+svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+document.getElementById('zi').onclick = () => zoomAt(1 / 1.4); document.getElementById('zo').onclick = () => zoomAt(1.4); document.getElementById('zf').onclick = fit;
+function flyTo(cx, cy, w) {
+  const mob = innerWidth < 760, h = w * innerHeight / innerWidth, from = vb.slice();
+  const to = [cx - w * (mob ? .5 : .62), cy - h * (mob ? .32 : .5), w, h], t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3); vb = from.map((v, i) => v + (to[i] - v) * e); setVB(); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+// ---------- cards ----------
+const panel = document.getElementById('panel');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const gbp = n => '£' + Math.round(n).toLocaleString('de-DE');
+PROJ.forEach(p => {
+  const c = document.createElement('article'); c.className = 'pc'; c.id = 'pc-' + p.id;
+  c.innerHTML = `<img src="${p.img}" alt="${esc(p.name)} görseli"><div class="in"><h2>${esc(p.name)}</h2><div class="loc">${esc(p.loc)}</div>
+    <div class="types">${esc(p.types)}</div><div class="nums" id="n-${p.id}"><div>Yükleniyor…</div></div>
+    <div class="row"><a class="btn p" href="${p.href}">3D satış planını aç</a><button class="btn s" data-go="${p.id}" aria-label="Haritada göster">◎</button></div></div>`;
+  c.querySelector('[data-go]').onclick = () => select(p.id, true);
+  panel.appendChild(c);
+  fetch(p.data).then(r => r.json()).then(d => {
+    const us = d.units, av = us.filter(u => u.st === 'av'), pr = av.map(u => u.p).filter(Boolean);
+    document.getElementById('n-' + p.id).innerHTML = `<div class="g"><b>${av.length}</b>müsait</div><div><b>${us.length - av.length}</b>satıldı/opsiyon</div>${pr.length ? `<div><b>${gbp(Math.min(...pr))}</b>'den başlayan</div>` : ''}`;
+  }).catch(() => { document.getElementById('n-' + p.id).textContent = ''; });
 });
-
-const vAv = document.getElementById('vAv'), vReal = document.getElementById('vReal');
-vAv.onclick = () => { real = false; vAv.setAttribute('aria-pressed', true); vReal.setAttribute('aria-pressed', false); apply(false); };
-vReal.onclick = () => { real = true; vReal.setAttribute('aria-pressed', true); vAv.setAttribute('aria-pressed', false); apply(false); };
-const vEnv = document.getElementById('vEnv'); let envOn = false;
-vEnv.onclick = () => {
-  envOn = !envOn; vEnv.setAttribute('aria-pressed', envOn); controls.autoRotate = false;
-  if (envOn) { const tg = bldC.clone().lerp(seaPt, 0.45).add(E.clone().multiplyScalar(-250)); const back = innerWidth < innerHeight ? 2300 : 1500;
-    flyTo(tg.clone().add(N.clone().multiplyScalar(-back * 0.75)).add(E.clone().multiplyScalar(back * 0.25)).setY(back * 0.62), tg); }
-  else flyTo(bldC.clone().add(new THREE.Vector3(-38, 50, 112).normalize().multiplyScalar(120)).setY(60), new THREE.Vector3(pcx, 9, pcz));
-};
-function flyTo(pos, tgt) {
-  const p0 = camera.position.clone(), t0v = controls.target.clone(), s0 = performance.now();
-  tw = t => { const k = Math.min(1, (t - s0) / 1400), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    camera.position.lerpVectors(p0, pos, e); controls.target.lerpVectors(t0v, tgt, e); if (k >= 1) tw = null; };
+function select(id, fly) {
+  PROJ.forEach(p => document.getElementById('pc-' + p.id).classList.toggle('on', p.id === id));
+  const p = PROJ.find(q => q.id === id); document.getElementById('pc-' + id).scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  if (fly) flyTo(X(p.lng), Y(p.lat), innerWidth < 760 ? 330 : 700);
 }
-// ---------- sun simulation (KKTC, UTC+3) ----------
-const RAD = Math.PI / 180, TZ = 3;
-function sunAt(y, mo, d, minLocal) {        // returns {az (deg from N, clockwise), el (deg)}
-  const ms = Date.UTC(y, mo - 1, d, 0, 0) + (minLocal - TZ * 60) * 60000;
-  const n = ms / 86400000 - 10957.5;
-  const g = (357.529 + 0.98560028 * n) * RAD, q = 280.459 + 0.98564736 * n;
-  const L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * RAD, e = (23.439 - 0.00000036 * n) * RAD;
-  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
-  const gmst = (18.697374558 + 24.06570982441908 * n) % 24;
-  const H = ((gmst * 15 + SITE_LL[1]) * RAD - ra), phi = SITE_LL[0] * RAD;
-  const el = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
-  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi)) / RAD + 180;
-  return { az: (az + 360) % 360, el: el / RAD };
-}
-const sunDir = (az, el) => N.clone().multiplyScalar(Math.cos(el * RAD) * Math.cos(az * RAD))
-  .add(E.clone().multiplyScalar(Math.cos(el * RAD) * Math.sin(az * RAD))).add(new THREE.Vector3(0, Math.sin(el * RAD), 0));
-const DIR8 = ['Kuzey', 'Kuzeydoğu', 'Doğu', 'Güneydoğu', 'Güney', 'Güneybatı', 'Batı', 'Kuzeybatı'];
-const dir8 = a => DIR8[Math.round(((a % 360) + 360) % 360 / 45) % 8];
-const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.round(m % 60)).padStart(2, '0');
-const nowTR = new Date(Date.now() + TZ * 3600000);
-let sY = nowTR.getUTCFullYear(), sM = nowTR.getUTCMonth() + 1, sD = nowTR.getUTCDate(), sMin = 840, sunOn = false, sPlay = false;
-const sunp = document.getElementById('sunp'), sdate = document.getElementById('sdate'), stime = document.getElementById('stime');
-const stm = document.getElementById('stm'), sro = document.getElementById('sro'), splay = document.getElementById('splay'), vSun = document.getElementById('vSun');
-sdate.value = `${sY}-${String(sM).padStart(2, '0')}-${String(sD).padStart(2, '0')}`;
-// sun path arc + sun ball
-const arcMat = new THREE.LineDashedMaterial({ color: 0xe8a33d, dashSize: 4, gapSize: 3 });
-let arc = null; const ball = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffc94a }));
-ball.visible = false; scene.add(ball);
-const ARC_R = 150, ctr = new THREE.Vector3(pcx, 0, pcz);
-function dayInfo() {
-  let rise = null, set = null, maxEl = -90;
-  for (let m = 180; m <= 1320; m += 2) { const p = sunAt(sY, sM, sD, m); if (p.el > 0) { if (rise === null) rise = m; set = m; } maxEl = Math.max(maxEl, p.el); }
-  return { rise, set, maxEl };
-}
-function buildArc() {
-  if (arc) { scene.remove(arc); arc.geometry.dispose(); }
-  const pts = []; for (let m = 180; m <= 1320; m += 6) { const p = sunAt(sY, sM, sD, m); if (p.el > -1) pts.push(ctr.clone().add(sunDir(p.az, Math.max(p.el, 0)).multiplyScalar(ARC_R))); }
-  arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), arcMat); arc.computeLineDistances(); arc.visible = sunOn; scene.add(arc);
-}
-const skyDay = new THREE.Color(0xdbe8ea), skyNight = new THREE.Color(0x1d2f3a), skyGold = new THREE.Color(0xf1d2a8);
-function applySun() {
-  if (!sunOn) {
-    sun.position.set(70, 110, 60); sun.intensity = 2.4; sun.color.setHex(0xfff1dc); hemi.intensity = 1.25;
-    scene.background.copy(skyDay); scene.fog.color.copy(skyDay); ball.visible = false; if (arc) arc.visible = false; return;
-  }
-  const p = sunAt(sY, sM, sD, sMin), dv = sunDir(p.az, p.el);
-  const up = Math.max(0, Math.sin(p.el * RAD));
-  sun.position.copy(dv.clone().multiplyScalar(220)); sun.target.position.set(0, 0, 0);
-  sun.intensity = p.el > 0 ? 0.6 + 2.6 * Math.min(1, up * 2.2) : 0;
-  sun.color.setHSL(0.09, 0.9, 0.62 + 0.3 * Math.min(1, up * 2));
-  hemi.intensity = p.el > 0 ? 0.55 + 0.8 * Math.min(1, up * 2) : 0.28;
-  const sky = p.el > 0 ? skyGold.clone().lerp(skyDay, Math.min(1, up * 3)) : skyNight.clone().lerp(skyGold, Math.max(0, (p.el + 6) / 6));
-  scene.background.copy(sky); scene.fog.color.copy(sky);
-  ball.visible = p.el > -2; ball.position.copy(ctr.clone().add(sunDir(p.az, Math.max(p.el, 0)).multiplyScalar(ARC_R)));
-  if (arc) arc.visible = true;
-  stm.textContent = hhmm(sMin);
-  const di = dayInfo();
-  sro.innerHTML = p.el > 0
-    ? `Güneş <b>${dir8(p.az)}</b> yönünden (${Math.round(p.az)}°), yükseklik <b>${Math.round(p.el)}°</b> · Doğuş <b>${di.rise ? hhmm(di.rise) : '–'}</b> · Batış <b>${di.set ? hhmm(di.set) : '–'}</b> · Gün ışığı <b>${di.rise ? ((di.set - di.rise) / 60).toFixed(1).replace('.', ',') : 0} saat</b>`
-    : `Güneş ufkun altında · Doğuş <b>${di.rise ? hhmm(di.rise) : '–'}</b> · Batış <b>${di.set ? hhmm(di.set) : '–'}</b>`;
-  if (selNo) refreshSunBox();
-}
-function setDate(y, m, d) { sY = y; sM = m; sD = d; sdate.value = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; buildArc(); applySun(); }
-sunp.querySelectorAll('.r1 .chip').forEach(b => b.onclick = () => { const [m, d] = b.dataset.d.split('-').map(Number); setDate(sY, m, d); });
-sdate.onchange = () => { const v = sdate.value.split('-').map(Number); if (v.length === 3 && v[0]) setDate(v[0], v[1], v[2]); };
-stime.oninput = () => { sMin = +stime.value; applySun(); };
-splay.onclick = () => { sPlay = !sPlay; splay.textContent = sPlay ? '❚❚' : '▶'; };
-function toggleSun(on) {
-  sunOn = on; vSun.setAttribute('aria-pressed', on); sunp.classList.toggle('on', on); controls.autoRotate = false;
-  Object.assign(sun.shadow.camera, on ? { left: -120, right: 120, top: 120, bottom: -120 } : { left: -70, right: 70, top: 70, bottom: -70 }); sun.shadow.camera.updateProjectionMatrix();
-  if (on) { const nm = nowTR.getUTCHours() * 60 + nowTR.getUTCMinutes(), di = (buildArc(), dayInfo()); sMin = di.rise && nm > di.rise && nm < di.set ? Math.round(nm / 5) * 5 : 840; stime.value = sMin; }
-  else { sPlay = false; splay.textContent = '▶'; }
-  applySun();
-}
-vSun.onclick = () => toggleSun(!sunOn);
-document.getElementById('sx').onclick = () => toggleSun(false);
-// facades of each unit (edges on the floor's outer wall)
-function pip(x, y, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j];
-  if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
-function segD(px, py, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy); }
-const FAC = {};
-Object.entries(D.geo).forEach(([fi, f]) => {
-  const rings = []; f.foot.forEach(p => { rings.push(p.outer); (p.holes || []).forEach(h => rings.push(h)); });
-  Object.entries(f.units).forEach(([no, p]) => {
-    const o = p.outer, acc = {};
-    for (let i = 0; i < o.length; i++) {
-      const a = o[i], b = o[(i + 1) % o.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 1.2) continue;
-      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-      let dmin = 1e9; rings.forEach(r => { for (let k = 0; k < r.length; k++) dmin = Math.min(dmin, segD(mx, my, r[k], r[(k + 1) % r.length])); });
-      if (dmin > 0.9) continue;
-      let nx = (b[1] - a[1]) / len, ny = -(b[0] - a[0]) / len;
-      if (pip(mx + nx * 0.6, my + ny * 0.6, o)) { nx = -nx; ny = -ny; }
-      const v = new THREE.Vector3(nx, 0, ny), brg = (Math.atan2(v.dot(E), v.dot(N)) / RAD + 360) % 360;
-      const key = Math.round(brg / 45) % 8; (acc[key] ||= { len: 0, sx: 0, sz: 0 }); acc[key].len += len; acc[key].sx += nx * len; acc[key].sz += ny * len;
-    }
-    FAC[no] = Object.entries(acc).filter(([, v]) => v.len >= 2.5).sort((a, b) => b[1].len - a[1].len)
-      .map(([k, v]) => { const L = Math.hypot(v.sx, v.sz); return { name: DIR8[k], n: new THREE.Vector3(v.sx / L, 0, v.sz / L) }; });
-  });
-});
-function sunHours(no) {
-  const fs = FAC[no] || []; if (!fs.length) return null;
-  let first = null, last = null, total = 0;
-  for (let m = 240; m <= 1260; m += 5) {
-    const p = sunAt(sY, sM, sD, m); if (p.el < 3) continue;
-    const h = sunDir(p.az, 0); if (fs.some(f => f.n.dot(h) > 0.17)) { if (first === null) first = m; last = m; total += 5; }
-  }
-  return { first, last, total };
-}
-function refreshSunBox() {
-  const el = document.getElementById('sunbox'); if (!el || !selNo) return;
-  const fs = FAC[selNo] || [], sh = sunHours(selNo);
-  const dt = `${sD} ${['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'][sM - 1]}`;
-  el.innerHTML = `☀ Cephe: <b>${fs.map(f => f.name).join(', ') || '–'}</b><br>` + (sh && sh.total
-    ? `${dt}: güneşi yaklaşık <b>${hhmm(sh.first)}–${hhmm(sh.last + 5)}</b> arası alır (≈ ${(sh.total / 60).toFixed(1).replace('.', ',')} saat).`
-    : `${dt}: doğrudan güneş almaz.`) + `<br><small>Hesaplama yaklaşık; çevre binaların gölgesi dahil değil.</small>`;
-}
-function matches(u) { return (selType === 'all' || u.t === selType) && (!onlyAv || u.st === 'av'); }
-function apply(moveCam) {
-  floorGroups.forEach((g, fi) => { g.visible = selFloor < 0 || fi <= selFloor; });
-  Object.entries(unitMeshes).forEach(([no, ms]) => {
-    const u = U[no]; const lower = selFloor >= 0 && u.fl < selFloor;
-    const on = matches(u) && !lower;
-    const isSel = +no === selNo, sc = isSel ? 0x3cb8c6 : (real ? CREAM : COL[u.st]);
-    ms.forEach(m => {
-      const mats = m.userData.bal ? [m.material] : [m.userData.side, m.userData.cap];
-      if (m.userData.bal) m.material.color.setHex(isSel ? 0x3cb8c6 : 0xf7f4ee);
-      else {
-        m.userData.side.color.setHex(sc);
-        m.userData.cap.color.setHex(isSel ? 0x3cb8c6 : (selFloor === u.fl && !real ? COL[u.st] : DECK));
-      }
-      mats.forEach(mt => { mt.emissive.setHex(isSel ? 0x0b4d57 : 0); mt.opacity = on ? 1 : (lower ? 0.55 : 0.14); mt.depthWrite = on; mt.needsUpdate = true; });
-    });
-  });
-  if (moveCam) {
-    const y = selFloor < 0 ? 9 : selFloor * H + 2;
-    tweenTarget(new THREE.Vector3(controls.target.x, y, controls.target.z), selFloor < 0 ? null : 1);
-  }
-  buildLabels();
-}
-
-// unit number labels when one floor is isolated
-let labels = [];
-function buildLabels() {
-  labels.forEach(l => l.el.remove()); labels = [];
-  if (selFloor < 0) return;
-  Object.entries(D.geo[selFloor].units).forEach(([no, p]) => {
-    const u = U[no]; if (!matches(u)) return;
-    let sx = 0, sy = 0; p.outer.forEach(([x, y]) => { sx += x; sy += y; });
-    const v = new THREE.Vector3(sx / p.outer.length - cx, (selFloor + 1) * H + 0.4, sy / p.outer.length - cz);
-    const el = document.createElement('div'); el.className = 'lbl'; el.textContent = no; document.body.appendChild(el);
-    labels.push({ el, v });
-  });
-}
-
-// ---------- card ----------
-const card = document.getElementById('card');
-function show(no) {
-  selNo = no; const u = U[no]; apply(false);
-  const pc = { av: ['#dff5e9', '#17784a'], res: ['#fdf0dc', '#8a5a10'], sold: ['#eceff0', '#59656a'] }[u.st];
-  const price = u.st === 'av' ? `<div class="price"><small>Fiyat</small><b>${gbp(u.p)}</b></div>` :
-    `<div class="price"><small>Durum</small><b style="color:${pc[1]}">${STL[u.st]}</b></div>`;
-  const msg = encodeURIComponent(`Merhaba Furkan Bey, Mare Centro ${u.no} numaralı daire (${u.t}, ${FLN[u.fl]}) hakkında bilgi almak istiyorum.`);
-  card.innerHTML = `<div class="ch"><small>MARE CENTRO · ${esc(FLN[u.fl]).toUpperCase()}</small><h2>Daire ${u.no}</h2>
-    <span class="pill" style="background:${pc[0]};color:${pc[1]}">${STL[u.st]}</span><button class="x" id="cx" aria-label="Kapat">×</button></div>
-    ${price}
-    <div class="grid">
-      <div><small>Blok</small><b>Mare Centro</b></div><div><small>Kat</small><b>${FLN[u.fl]}</b></div>
-      <div><small>Daire No</small><b>${u.no}</b></div><div><small>Tip</small><b>${u.t}</b></div>
-      <div><small>İç mekân</small><b>${m2(u.net)}</b></div><div><small>Balkon / Teras</small><b>${m2(u.ter)}</b></div>
-      <div><small>Toplam yaşam alanı</small><b>${m2(u.tot)}</b></div><div><small>Teslim</small><b>Temmuz 2029</b></div>
-    </div>
-    ${u.fl >= 4 ? '<div class="sea">Deniz manzaralı kat (4. kat ve üzeri)</div>' : ''}
-    <div class="sunbox" id="sunbox"></div>
-    <div class="acts">
-      <button class="btn p" id="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h9v9M12 3v5"/></svg>Kat planında gör</button>
-      <a class="btn wa" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3C6.9 3 3 6.6 3 11c0 2.3 1.1 4.4 2.9 5.8L5 21l4.4-2.3c.8.2 1.7.3 2.6.3 5.1 0 9-3.6 9-8s-3.9-8-9-8z"/></svg>Bu daireyi WhatsApp'tan sor</a>
-    </div>
-    <div class="note">%15 peşinat · 24 ay taksit · teslimde %65 (peşin veya 10 yıla kadar vade). Fiyatlar 01.12.2026 listesine göredir.</div>`;
-  card.classList.add('on'); refreshSunBox();
-  document.getElementById('cx').onclick = hide;
-  document.getElementById('plan').onclick = () => openPlan(u);
-}
-function hide() { card.classList.remove('on'); selNo = null; apply(false); }
-
-// ---------- plan modal ----------
-const modal = document.getElementById('modal'), mimg = document.getElementById('mimg'), mk = document.getElementById('mk');
-function openPlan(u) {
-  document.getElementById('mt').textContent = `${FLN[u.fl]} · Daire ${u.no}`;
-  mimg.src = `kat${u.fl}.jpg`; const c = D.cen[u.no];
-  mk.style.left = (c[0] * 100) + '%'; mk.style.top = (c[1] * 100) + '%';
-  modal.classList.add('on');
-  mimg.onload = () => { const mb = modal.querySelector('.mb'); mb.scrollLeft = c[0] * mimg.clientWidth - mb.clientWidth / 2; mb.scrollTop = c[1] * mimg.clientHeight - mb.clientHeight / 2; };
-}
-document.getElementById('mx').onclick = () => modal.classList.remove('on');
-addEventListener('keydown', e => { if (e.key === 'Escape') { if (modal.classList.contains('on')) modal.classList.remove('on'); else hide(); } });
-
-// ---------- picking ----------
-const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
-let down = null;
-canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; controls.autoRotate = false; });
-canvas.addEventListener('pointerup', e => {
-  if (!down) return; const d = Math.hypot(e.clientX - down.x, e.clientY - down.y);
-  if (d < 8 && performance.now() - down.t < 600) pick(e.clientX, e.clientY); down = null;
-});
-function pick(x, y) {
-  const r = canvas.getBoundingClientRect();
-  pt.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
-  ray.setFromCamera(pt, camera);
-  const vis = pickables.filter(m => m.parent.visible && (m.userData.side || m.material).opacity > 0.5);
-  const hit = ray.intersectObjects(vis, false)[0];
-  if (hit) show(hit.object.userData.no); else hide();
-}
-canvas.addEventListener('pointermove', e => {
-  if (e.pointerType !== 'mouse' || e.buttons) return;
-  const r = canvas.getBoundingClientRect();
-  pt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-  ray.setFromCamera(pt, camera);
-  const hit = ray.intersectObjects(pickables.filter(m => m.parent.visible && (m.userData.side || m.material).opacity > 0.5), false)[0];
-  canvas.style.cursor = hit ? 'pointer' : 'grab';
-});
-
-// ---------- camera ----------
-let tw = null;
-function tweenTarget(to, zoom) {
-  const from = controls.target.clone(), t0 = performance.now();
-  const dist0 = camera.position.distanceTo(controls.target);
-  const dist1 = zoom ? Math.min(dist0, innerWidth < innerHeight ? 175 : 95) : dist0;
-  tw = t => { const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3);
-    const dir = camera.position.clone().sub(controls.target).normalize();
-    controls.target.lerpVectors(from, to, e);
-    camera.position.copy(controls.target).add(dir.multiplyScalar(dist0 + (dist1 - dist0) * e));
-    if (k >= 1) tw = null; };
-}
-function resize() {
-  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
-  camera.fov = w < 700 ? 50 : 38; camera.updateProjectionMatrix();
-}
-addEventListener('resize', resize); resize();
-const asp = innerWidth / innerHeight, startDist = asp < 1.2 ? Math.min(260, 100 / asp) : 120;
-camera.position.set(-38, 50, 112).normalize().multiplyScalar(startDist);
-controls.target.set(0, 9, 0);
-
-const needle = document.getElementById('needle'), tmp = new THREE.Vector3();
-function frame(t) {
-  if (tw) tw(t);
-  if (sunOn && sPlay) { sMin += 1.2; if (sMin > 1260) sMin = 240; stime.value = Math.round(sMin); applySun(); }
-  controls.update();
-  { const dd = camera.position.distanceTo(controls.target), nn = Math.max(0.5, dd / 150); if (Math.abs(camera.near - nn) > 0.2) { camera.near = nn; camera.updateProjectionMatrix(); } }
-  renderer.render(scene, camera);
-  // compass: angle of north relative to camera view
-  camera.getWorldDirection(tmp); const camAng = Math.atan2(tmp.x, -tmp.z), nAng = Math.atan2(N.x, -N.z);
-  needle.setAttribute('transform', `rotate(${((nAng - camAng) * 180 / Math.PI).toFixed(1)} 24 24)`);
-  if (labels.length) {
-    const w = innerWidth, h = innerHeight;
-    labels.forEach(l => { tmp.copy(l.v).project(camera); l.el.style.display = tmp.z < 1 ? '' : 'none';
-      l.el.style.transform = `translate(${(tmp.x * .5 + .5) * w}px,${(-tmp.y * .5 + .5) * h}px) translate(-50%,-50%)`; });
-  }
-  { const w = innerWidth, h = innerHeight, far = camera.position.distanceTo(controls.target) > 160 && selFloor < 0; lmGroup.visible = camera.position.distanceTo(controls.target) > 140;
-    lmLabels.forEach(l => { tmp.copy(l.v).project(camera); const on = (far || l.always) && tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05;
-      l.el.style.display = on ? '' : 'none';
-      if (on) l.el.style.transform = `translate(${(tmp.x * .5 + .5) * w}px,${(-tmp.y * .5 + .5) * h}px) translate(-50%,-100%)`; }); }
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-const ld = document.getElementById('load'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 450);
-const help = document.getElementById('help');
-document.getElementById('go').onclick = () => { help.remove(); canvas.focus(); };
-apply(false);
-window.__mc = { show, U, camera, controls, scene, toggleSun, setDate, sunAt, FAC };
 }
 </script>
 </body>
 </html>
-
-</body></html>
