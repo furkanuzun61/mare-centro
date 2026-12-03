@@ -384,7 +384,7 @@ function frame(t) {
   renderer.render(scene, camera);
   if (dirty || controls.autoRotate) {
     const dist = camera.position.distanceTo(controls.target), close = dist < 170;
-    boxes = [];
+    boxes = []; poiGroup.visible = envOn && dist > 2500; mePin.visible = dist > 4000; // pins would hide the site up close
     place([meL], envOn && dist > 2500, true); place(poiL, envOn && dist > 2500, true);
     place(uChips.filter(c => close || c.u.kind === 'Villa'), dist < 3000, true);
     uChips.forEach(c => { if (!close && c.u.kind !== 'Villa') c.el.style.display = 'none'; });
