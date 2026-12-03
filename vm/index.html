@@ -315,7 +315,7 @@ function showV() { const [src, t] = vList[vi]; mimg.src = src; mt.textContent = 
 document.getElementById('mprev').onclick = () => { vi = (vi - 1 + vList.length) % vList.length; showV(); };
 document.getElementById('mnext').onclick = () => { vi = (vi + 1) % vList.length; showV(); };
 document.getElementById('mx').onclick = () => modal.classList.remove('on');
-document.getElementById('vGal').onclick = () => openViewer([['g3.jpg', 'Mulberry dış cephe'], ['g4.jpg', 'Daire iç mekân'], ['g1.jpg', 'Havuz ve teras'], ['g2.jpg', 'Ortak havuz'], ['g5.jpg', 'SPA · hamam']]);
+document.getElementById('vGal').onclick = () => openViewer([['a1.jpg', 'Kuşbakışı · villalar ve iskele'], ['a2.jpg', 'Kuşbakışı · gece'], ['a4.jpg', 'Laurel ve villalar'], ['a3.jpg', 'Laurel ve villalar · gece'], ['a5.jpg', 'Özel plaj ve iskele · gece'], ['g3.jpg', 'Mulberry dış cephe'], ['g4.jpg', 'Daire iç mekân'], ['g1.jpg', 'Havuz ve teras'], ['g2.jpg', 'Ortak havuz'], ['g5.jpg', 'SPA · hamam']]);
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (modal.classList.contains('on')) modal.classList.remove('on'); else hide(); }
   if (modal.classList.contains('on') && e.key === 'ArrowRight') document.getElementById('mnext').click();
   if (modal.classList.contains('on') && e.key === 'ArrowLeft') document.getElementById('mprev').click(); });
