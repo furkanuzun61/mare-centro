@@ -97,6 +97,8 @@ button{font:inherit;cursor:pointer;border:0}
 .back{pointer-events:auto;display:grid;place-items:center;width:48px;height:50px;border-radius:14px;background:#fff;color:var(--deep);font-size:30px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,40,50,.18)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="extras.css">
+<script src="extras.js" defer></script>
 </head>
 <body>
 <div class="load" id="load">Mare Centro 3D model yükleniyor…</div>
@@ -701,6 +703,7 @@ const help = document.getElementById('help');
 document.getElementById('go').onclick = () => { help.remove(); canvas.focus(); };
 apply(false);
 window.__mc = { show, U, camera, controls, scene, toggleSun, setDate, sunAt, FAC };
+window.SP = { id: 'mc', name: 'Mare Centro', units: D.units, match: u => matches(u) && (selFloor < 0 || u.fl === selFloor), show, sel: () => selNo, go: u => show(u.no), FLN };
 }
 </script>
 </body>

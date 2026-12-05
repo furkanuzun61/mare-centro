@@ -107,6 +107,8 @@ button{font:inherit;cursor:pointer;border:0}
 .pw{width:100%!important;max-width:1400px;margin:0 auto}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="../extras.css">
+<script src="../extras.js" defer></script>
 </head>
 <body>
 <div class="load" id="load">Verde Mare 3D model yükleniyor…</div>
@@ -399,6 +401,7 @@ apply(); requestAnimationFrame(frame);
 const ld = document.getElementById('load'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 450);
 document.getElementById('go').onclick = () => { document.getElementById('help').remove(); canvas.focus(); };
 window.__vm = { show, camera, controls, focusBlock, D, setEnv };
+window.SP = { id: 'vm', name: 'Verde Mare', units: D.units, match, show, sel: () => selNo, go: u => { const b = D.blocks.find(b => b.k === u.blk); if (b) focusBlock(b); show(u.no); } };
 }
 </script>
 
