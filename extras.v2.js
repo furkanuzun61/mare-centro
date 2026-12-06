@@ -114,31 +114,17 @@
   }
   $('#xC').onclick = showCmp;
 
-  // ---- Mare Centro: kat planında daireye dokunarak seçim ----
+  // ---- Mare Centro: kat planı düğmesi + liste küçük resimleri ----
   if (!VM) fetch('mcplan.json').then(r => r.json()).then(d => {
     MCP = d; render();
-    const modal = $('#modal'), mimg = $('#mimg'), pw = mimg.parentElement, mk = $('#mk'), NS = 'http://www.w3.org/2000/svg';
-    const layer = E('div'); layer.style.cssText = 'position:absolute;inset:0'; pw.insertBefore(layer, mk);
-    function draw() {
-      const m = /kat(\d)\.jpg/.exec(mimg.getAttribute('src') || ''); layer.innerHTML = ''; if (!m) return; const fl = +m[1], sel = SP.sel();
-      const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 1 1'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('class', 'xp'); layer.appendChild(svg);
-      SP.units.filter(u => u.fl === fl).forEach(u => {
-        const g = MCP[u.no]; if (!g) return;
-        const p = document.createElementNS(NS, 'polygon'); p.setAttribute('points', g.p.map(q => q.join(',')).join(' ')); p.setAttribute('class', (u.st === 'av' ? '' : u.st) + (String(sel) === String(u.no) ? ' cur' : ''));
-        p.onclick = () => { modal.classList.remove('on'); goUnit(u); }; svg.appendChild(p);
-        const cx = g.p.reduce((a, q) => a + q[0], 0) / g.p.length, cy = g.p.reduce((a, q) => a + q[1], 0) / g.p.length;
-        const t = E('div', 'xt ' + (u.st === 'av' ? '' : u.st), u.st === 'sold' ? 'SATILDI' : u.st === 'res' ? 'OPSİYON' : `DAİRE ${u.no}<small>${u.t} · ${m2(u.tot)}${u.p && !mobile() ? ' · ' + gbp(u.p) : ''}</small>`);
-        t.style.left = cx * 100 + '%'; t.style.top = cy * 100 + '%'; layer.appendChild(t);
-      });
-      layer.appendChild(E('div', 'xhint', 'Daireye dokunun'));
-    }
-    new MutationObserver(draw).observe(mimg, { attributes: true, attributeFilter: ['src'] });
-    new MutationObserver(() => { if (modal.classList.contains('on')) draw(); }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    // Planda dokunarak daire seçimi şimdilik kapalı: daire sınırları mimari çizimle doğrulanana kadar plan yalnızca görüntüdür.
+    const modal = $('#modal'), mimg = $('#mimg'), mk = $('#mk');
     // "Kat planı" düğmesi: seçili katın planını açar
     const bp = E('button', 'chip', 'Kat planı'); bList.after(bp);
     bp.onclick = e => { e.stopPropagation(); const cur = document.querySelector('#rowFloor .chip[aria-pressed=true]'); const fl = cur && +cur.dataset.v >= 0 ? +cur.dataset.v : 1;
-      $('#mt').textContent = `${FL(fl)} · kat planı`; mimg.onload = null; mimg.src = `kat${fl}.jpg`; modal.classList.add('on'); };
+      $('#mt').textContent = `${FL(fl)} · kat planı`; mk.style.display = 'none'; mimg.onload = null; mimg.src = `kat${fl}.jpg`; modal.classList.add('on'); };
   });
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#plan')) { const k = $('#mk'); if (k) k.style.display = ''; } }, true);
   // ---- plan penceresi: sayfanın tamamı büyümesin, sadece plan yakınlaşsın ----
   document.addEventListener('gesturestart', e => e.preventDefault());
   const mb = document.querySelector('#modal .mb'), pw0 = mb && mb.querySelector('.pw');

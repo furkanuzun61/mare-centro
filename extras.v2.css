@@ -59,6 +59,5 @@
 @media (prefers-reduced-motion:reduce){.xd{transition:none}}
 /* plan penceresinde sayfa yakınlaşmasını kapat; halka artık yok (seçili daire boyalı) */
 .modal,.modal *{touch-action:pan-x pan-y}
-#mk{display:none!important}
 .xs select{font-size:16px}
 .xp polygon.cur{fill:rgba(60,184,198,.5)}
